@@ -1,0 +1,18 @@
+core/src/main/java/worldsim/sim/NeedsSystem.java
+  h_2d5efb96d9194b 1-109
+core/src/main/java/worldsim/sim/SimSystem.java
+  h_2d5efb96d9194b 1-12
+core/src/test/java/worldsim/sim/NeedsSystemTest.java
+  h_2d5efb96d9194b 1-170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "7e05b8d024f937ed4807dc71410e3653ee9038c1",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
