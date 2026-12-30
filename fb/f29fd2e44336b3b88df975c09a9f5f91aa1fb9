@@ -1,0 +1,16 @@
+core/src/main/java/worldsim/sim/LifecycleSystem.java
+  h_2d5efb96d9194b 1-214
+core/src/test/java/worldsim/sim/LifecycleSystemTest.java
+  h_2d5efb96d9194b 1-297
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "fbf29fd2e44336b3b88df975c09a9f5f91aa1fb9",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
