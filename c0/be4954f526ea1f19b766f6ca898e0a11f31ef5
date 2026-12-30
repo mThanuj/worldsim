@@ -1,0 +1,24 @@
+desktop/build.gradle
+  h_2d5efb96d9194b 25
+game/build.gradle
+  h_2d5efb96d9194b 5,9-10
+game/src/main/java/worldsim/game/Session.java
+  h_2d5efb96d9194b 1-67
+game/src/main/java/worldsim/game/WorldSimApp.java
+  h_2d5efb96d9194b 10,33-34,60-65,67-68,90,121,137,142,155-162,175,207-208,212,224,247-248
+game/src/test/java/worldsim/game/SessionTest.java
+  h_2d5efb96d9194b 1-66
+game/src/test/java/worldsim/game/WorldSimAppSmokeTest.java
+  h_2d5efb96d9194b 107,109-110,117,122-124,126-127,166,187,192-215,234
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "c0be4954f526ea1f19b766f6ca898e0a11f31ef5",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
