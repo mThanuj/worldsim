@@ -1,0 +1,14 @@
+README.md
+  h_2d5efb96d9194b 10-11,21-46,70-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "159430d40b6a82cacb5b71a1def8fb2de3317a4f",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
