@@ -1,4 +1,5 @@
 plugins {
+    id 'application'
     id 'java-library'
 }
 
@@ -7,4 +8,8 @@ description = 'The game server: owns the simulation, the player slots and the cl
 dependencies {
     api project(':core')
     api project(':net')
+}
+
+application {
+    mainClass = 'worldsim.server.ServerMain'
 }
