@@ -1,0 +1,14 @@
+docs/superpowers/plans/2026-12-30-worldsim-m21-viewer.md
+  h_2d5efb96d9194b 1-7108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "65158c9b4d1234c2707578b93b823609a0e55c13",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
