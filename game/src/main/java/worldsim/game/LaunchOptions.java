@@ -1,29 +1,67 @@
 package worldsim.game;
 
 import java.nio.file.Path;
+import worldsim.net.GameClient;
+import worldsim.net.Protocol;
+import worldsim.sim.Speed;
 import worldsim.world.gen.WorldGenConfig;
 
 /**
  * Parsed command-line options of the viewer.
  *
- * @param config    the world to generate and simulate
- * @param resume    true to restore the saved view state (and re-simulate to its day) on start
- * @param statePath where the view state is saved and loaded
- * @param stylePath a style file to read instead of the built-in one (and to reload on F5), or null
- * @param help      true if usage was requested instead of opening the window
+ * @param config     the world to generate and simulate (solo and host)
+ * @param resume     true to restore the saved view state (and re-simulate to its day) on start; solo only
+ * @param statePath  where the view state is saved and loaded (solo only)
+ * @param stylePath  a style file to read instead of the built-in one (and to reload on F5), or null
+ * @param help       true if usage was requested instead of opening the window
+ * @param playMode   play alone, host a world for others, or join someone else's world
+ * @param port       the port to host on, or the port of the server to join
+ * @param speed      the fixed speed of a hosted world
+ * @param password   the password a hosted world asks for, or the one to give when joining; empty for none
+ * @param joinHost   the server to join (join only)
+ * @param playerName the name other players see
+ * @param nation     the nation to lead: a number, {@link Protocol#SPECTATOR} or {@link GameClient#FIRST_FREE}
  */
-public record LaunchOptions(WorldGenConfig config, boolean resume, Path statePath, Path stylePath, boolean help) {
+public record LaunchOptions(
+        WorldGenConfig config,
+        boolean resume,
+        Path statePath,
+        Path stylePath,
+        boolean help,
+        PlayMode playMode,
+        int port,
+        Speed speed,
+        String password,
+        String joinHost,
+        String playerName,
+        int nation) {
+
+    /** How the window gets its world. */
+    public enum PlayMode {
+        SOLO,
+        HOST,
+        JOIN
+    }
 
     public static final Path DEFAULT_STATE_PATH = Path.of("build", "dev", "view-state.properties");
+    public static final String DEFAULT_PLAYER_NAME = "Player";
 
     public static String usage() {
         return """
                 Usage: worldsim [options]
-                  --seed <n>      world seed (default 1)
-                  --resume        restore the saved view state and continue where it left off
-                  --state <file>  view state file (default build/dev/view-state.properties)
-                  --style <file>  style file to use and reload with F5 (default: built-in)
-                  --help          show this help""";
+                  --seed <n>        world seed (default 1)
+                  --solo            play alone (the default)
+                  --host            host a world for others to join (see --port, --speed, --password)
+                  --join <address>  join a world: host or host:port (see --name, --nation, --password)
+                  --port <n>        port to host on (default %d)
+                  --speed <1|2|5>   days per second of a hosted world, fixed for the whole game (default 1)
+                  --password <text> password a hosted world asks for, or the one to give when joining
+                  --name <text>     your name as other players see it (default %s)
+                  --nation <n|auto|spectate>  the nation to lead when joining (default auto: the first free one)
+                  --resume          restore the saved view and continue where it left off (solo only)
+                  --state <file>    view state file (default build/dev/view-state.properties)
+                  --style <file>    style file to use and reload with F5 (default: built-in)
+                  --help            show this help""".formatted(Protocol.DEFAULT_PORT, DEFAULT_PLAYER_NAME);
     }
 
     /** Parses the arguments; throws {@link IllegalArgumentException} with a readable message if they are invalid. */
@@ -33,6 +71,13 @@ public record LaunchOptions(WorldGenConfig config, boolean resume, Path statePat
         Path state = DEFAULT_STATE_PATH;
         Path style = null;
         boolean help = false;
+        PlayMode playMode = null;
+        int port = Protocol.DEFAULT_PORT;
+        Speed speed = Speed.X1;
+        String password = "";
+        String joinHost = "";
+        String name = DEFAULT_PLAYER_NAME;
+        int nation = GameClient.FIRST_FREE;
         for (int i = 0; i < args.length; i++) {
             String option = args[i];
             switch (option) {
@@ -41,10 +86,43 @@ public record LaunchOptions(WorldGenConfig config, boolean resume, Path statePat
                 case "--seed" -> seed = parseLong(option, valueAfter(args, ++i, option));
                 case "--state" -> state = Path.of(valueAfter(args, ++i, option));
                 case "--style" -> style = Path.of(valueAfter(args, ++i, option));
+                case "--solo" -> playMode = chooseMode(playMode, PlayMode.SOLO);
+                case "--host" -> playMode = chooseMode(playMode, PlayMode.HOST);
+                case "--join" -> {
+                    playMode = chooseMode(playMode, PlayMode.JOIN);
+                    String address = valueAfter(args, ++i, option);
+                    int colon = address.lastIndexOf(':');
+                    if (colon < 0) {
+                        joinHost = address;
+                    } else {
+                        joinHost = address.substring(0, colon);
+                        port = parsePort(address.substring(colon + 1));
+                    }
+                    if (joinHost.isBlank()) {
+                        throw new IllegalArgumentException("--join expects host or host:port, got '" + address + "'");
+                    }
+                }
+                case "--port" -> port = parsePort(valueAfter(args, ++i, option));
+                case "--speed" -> speed = parseSpeed(valueAfter(args, ++i, option));
+                case "--password" -> password = valueAfter(args, ++i, option);
+                case "--name" -> name = valueAfter(args, ++i, option);
+                case "--nation" -> nation = parseNation(valueAfter(args, ++i, option));
                 default -> throw new IllegalArgumentException("unknown option: " + option);
             }
         }
-        return new LaunchOptions(WorldGenConfig.defaults(seed), resume, state, style, help);
+        PlayMode mode = playMode == null ? PlayMode.SOLO : playMode;
+        if (resume && mode != PlayMode.SOLO) {
+            throw new IllegalArgumentException("--resume works only for a solo world");
+        }
+        return new LaunchOptions(
+                WorldGenConfig.defaults(seed), resume, state, style, help, mode, port, speed, password, joinHost, name, nation);
+    }
+
+    private static PlayMode chooseMode(PlayMode current, PlayMode wanted) {
+        if (current != null && current != wanted) {
+            throw new IllegalArgumentException("choose only one of --solo, --host and --join");
+        }
+        return wanted;
     }
 
     private static String valueAfter(String[] args, int index, String option) {
@@ -59,6 +137,46 @@ public record LaunchOptions(WorldGenConfig config, boolean resume, Path statePat
             return Long.parseLong(text);
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(option + " expects a whole number, got '" + text + "'");
+        }
+    }
+
+    private static int parsePort(String text) {
+        try {
+            int port = Integer.parseInt(text);
+            if (port < 0 || port > 65_535) {
+                throw new NumberFormatException();
+            }
+            return port;
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("a port is a number from 0 to 65535, got '" + text + "'");
+        }
+    }
+
+    private static Speed parseSpeed(String text) {
+        return switch (text) {
+            case "1" -> Speed.X1;
+            case "2" -> Speed.X2;
+            case "5" -> Speed.X5;
+            default -> throw new IllegalArgumentException("--speed must be 1, 2 or 5, got '" + text + "'");
+        };
+    }
+
+    private static int parseNation(String text) {
+        switch (text) {
+            case "auto":
+                return GameClient.FIRST_FREE;
+            case "spectate":
+                return Protocol.SPECTATOR;
+            default:
+                try {
+                    int nation = Integer.parseInt(text);
+                    if (nation < 0) {
+                        throw new NumberFormatException();
+                    }
+                    return nation;
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("--nation expects a nation number, auto or spectate, got '" + text + "'");
+                }
         }
     }
 }

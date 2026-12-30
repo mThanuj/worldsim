@@ -48,4 +48,66 @@ class LaunchOptionsTest {
         assertThatThrownBy(() -> LaunchOptions.parse(new String[] {"--state"}))
                 .hasMessage("missing value for --state");
     }
+
+    @Test
+    void theDefaultIsSoloWithTheMultiplayerDefaultsReady() {
+        LaunchOptions options = LaunchOptions.parse(new String[0]);
+        assertThat(options.playMode()).isEqualTo(LaunchOptions.PlayMode.SOLO);
+        assertThat(options.port()).isEqualTo(worldsim.net.Protocol.DEFAULT_PORT);
+        assertThat(options.speed()).isEqualTo(worldsim.sim.Speed.X1);
+        assertThat(options.password()).isEmpty();
+        assertThat(options.playerName()).isEqualTo("Player");
+        assertThat(options.nation()).isEqualTo(worldsim.net.GameClient.FIRST_FREE);
+    }
+
+    @Test
+    void hostingTakesAPortASpeedAndAPassword() {
+        LaunchOptions options = LaunchOptions.parse(
+                new String[] {"--host", "--port", "5000", "--speed", "5", "--password", "pw", "--name", "Ada", "--seed", "9"});
+        assertThat(options.playMode()).isEqualTo(LaunchOptions.PlayMode.HOST);
+        assertThat(options.port()).isEqualTo(5000);
+        assertThat(options.speed()).isEqualTo(worldsim.sim.Speed.X5);
+        assertThat(options.password()).isEqualTo("pw");
+        assertThat(options.playerName()).isEqualTo("Ada");
+        assertThat(options.config().seed()).isEqualTo(9);
+    }
+
+    @Test
+    void joiningTakesAHostWithAnOptionalPortAndANationChoice() {
+        LaunchOptions plain = LaunchOptions.parse(new String[] {"--join", "example.org"});
+        assertThat(plain.playMode()).isEqualTo(LaunchOptions.PlayMode.JOIN);
+        assertThat(plain.joinHost()).isEqualTo("example.org");
+        assertThat(plain.port()).isEqualTo(worldsim.net.Protocol.DEFAULT_PORT);
+
+        LaunchOptions withPort = LaunchOptions.parse(new String[] {"--join", "192.168.1.5:5000", "--nation", "3"});
+        assertThat(withPort.joinHost()).isEqualTo("192.168.1.5");
+        assertThat(withPort.port()).isEqualTo(5000);
+        assertThat(withPort.nation()).isEqualTo(3);
+
+        assertThat(LaunchOptions.parse(new String[] {"--join", "h", "--nation", "spectate"}).nation())
+                .isEqualTo(worldsim.net.Protocol.SPECTATOR);
+        assertThat(LaunchOptions.parse(new String[] {"--join", "h", "--nation", "auto"}).nation())
+                .isEqualTo(worldsim.net.GameClient.FIRST_FREE);
+    }
+
+    @Test
+    void conflictingOrMisplacedOptionsAreExplained() {
+        assertThatThrownBy(() -> LaunchOptions.parse(new String[] {"--host", "--join", "h"}))
+                .hasMessage("choose only one of --solo, --host and --join");
+        assertThatThrownBy(() -> LaunchOptions.parse(new String[] {"--solo", "--host"}))
+                .hasMessage("choose only one of --solo, --host and --join");
+        assertThatThrownBy(() -> LaunchOptions.parse(new String[] {"--host", "--resume"}))
+                .hasMessage("--resume works only for a solo world");
+        assertThatThrownBy(() -> LaunchOptions.parse(new String[] {"--join", ":5000"}))
+                .hasMessage("--join expects host or host:port, got ':5000'");
+        assertThatThrownBy(() -> LaunchOptions.parse(new String[] {"--join", "h:99999"}))
+                .hasMessage("a port is a number from 0 to 65535, got '99999'");
+        assertThatThrownBy(() -> LaunchOptions.parse(new String[] {"--speed", "max"}))
+                .hasMessage("--speed must be 1, 2 or 5, got 'max'");
+        assertThatThrownBy(() -> LaunchOptions.parse(new String[] {"--nation", "-2"}))
+                .hasMessage("--nation expects a nation number, auto or spectate, got '-2'");
+        assertThatThrownBy(() -> LaunchOptions.parse(new String[] {"--nation", "x"}))
+                .hasMessageContaining("got 'x'");
+        assertThat(LaunchOptions.usage()).contains("--host", "--join", "--port", "--speed", "--password", "--name", "--nation");
+    }
 }

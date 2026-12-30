@@ -8,6 +8,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import worldsim.net.GameClient;
+import worldsim.net.Mode;
 import worldsim.sim.Snapshot;
 import worldsim.sim.Speed;
 import worldsim.world.World;
@@ -57,13 +58,7 @@ public final class WorldSimApp extends ApplicationAdapter {
         style = loadStyle();
         ViewState saved = options.resume() ? ViewStateFile.load(options.statePath()).orElse(null) : null;
         WorldGenConfig config = saved == null ? options.config() : WorldGenConfig.defaults(saved.seed());
-        try {
-            session = saved == null
-                    ? Session.solo(config, 0, Speed.X1, true)
-                    : Session.solo(config, saved.day(), saved.speed(), saved.paused());
-        } catch (IOException e) {
-            throw new UncheckedIOException("cannot start the world", e);
-        }
+        session = openSession(config, saved);
         client = session.client();
         world = client.world();
         layout = new HexLayout(world.grid(), 1.0);
@@ -115,6 +110,25 @@ public final class WorldSimApp extends ApplicationAdapter {
         }
     }
 
+    private Session openSession(WorldGenConfig config, ViewState saved) {
+        try {
+            return switch (options.playMode()) {
+                case SOLO -> saved == null
+                        ? Session.solo(config, 0, Speed.X1, true)
+                        : Session.solo(config, saved.day(), saved.speed(), saved.paused());
+                case HOST -> Session.host(config, options.speed(), options.password(), options.port(), options.playerName());
+                case JOIN -> Session.join(options.joinHost(), options.port(), options.playerName(), options.password(), options.nation());
+            };
+        } catch (IOException e) {
+            String where = options.joinHost() + ":" + options.port();
+            throw new SessionException(switch (options.playMode()) {
+                case SOLO -> "cannot start the world: " + e.getMessage();
+                case HOST -> "cannot host on port " + options.port() + ": " + e.getMessage();
+                case JOIN -> "cannot join " + where + ": " + e.getMessage();
+            }, e);
+        }
+    }
+
     /** The current view as a state that {@code --resume} can restore. */
     ViewState captureViewState() {
         return new ViewState(
@@ -123,6 +137,9 @@ public final class WorldSimApp extends ApplicationAdapter {
     }
 
     void saveViewState() {
+        if (options.playMode() != LaunchOptions.PlayMode.SOLO) {
+            return; // the saved view restores a solo world only
+        }
         try {
             ViewStateFile.save(options.statePath(), captureViewState());
         } catch (IOException e) {
@@ -148,11 +165,15 @@ public final class WorldSimApp extends ApplicationAdapter {
                 refreshColors();
             }
         });
+        created.setClockControlsVisible(client.mode() == Mode.SOLO);
         created.resize(cameraModel.viewWidth(), cameraModel.viewHeight());
         return created;
     }
 
     private void togglePause() {
+        if (client.mode() != Mode.SOLO) {
+            return; // the clock of a multiplayer world is fixed
+        }
         if (client.isPaused()) {
             client.resume();
         } else {
@@ -210,6 +231,14 @@ public final class WorldSimApp extends ApplicationAdapter {
         ProvincePanelModel.Panel panel =
                 selectedProvince < 0 ? null : ProvincePanelModel.of(world, snapshot, selectedProvince);
         hud.update(snapshot, client.isPaused(), client.speed(), mode, panel);
+        hud.setSession(
+                SessionText.you(client.nation(), client.nations()),
+                SessionText.sidePanel(
+                        client.mode() == Mode.MULTIPLAYER,
+                        session.hostLine(),
+                        client.disconnectReason(),
+                        client.players(),
+                        client.nations()));
         hud.draw(Gdx.graphics.getDeltaTime());
         secondsSinceSave += Gdx.graphics.getDeltaTime();
         if (secondsSinceSave >= SAVE_INTERVAL_SECONDS) {
@@ -246,6 +275,10 @@ public final class WorldSimApp extends ApplicationAdapter {
 
     GameClient client() {
         return client;
+    }
+
+    Session session() {
+        return session;
     }
 
     World world() {

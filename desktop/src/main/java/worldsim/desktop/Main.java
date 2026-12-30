@@ -3,6 +3,7 @@ package worldsim.desktop;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import worldsim.game.LaunchOptions;
+import worldsim.game.SessionException;
 import worldsim.game.WorldSimApp;
 
 /** Opens the viewer window. */
@@ -29,6 +30,25 @@ public final class Main {
         config.setWindowedMode(1280, 800);
         config.useVsync(true);
         config.setForegroundFPS(60);
-        new Lwjgl3Application(new WorldSimApp(options), config);
+        try {
+            new Lwjgl3Application(new WorldSimApp(options), config);
+        } catch (RuntimeException e) {
+            SessionException failure = sessionFailure(e);
+            if (failure == null) {
+                throw e;
+            }
+            System.err.println("error: " + failure.getMessage());
+            System.exit(1);
+        }
+    }
+
+    /** The readable failure inside an exception that the window library may have wrapped, or null. */
+    private static SessionException sessionFailure(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SessionException session) {
+                return session;
+            }
+        }
+        return null;
     }
 }

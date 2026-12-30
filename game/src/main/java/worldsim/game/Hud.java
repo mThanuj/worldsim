@@ -36,6 +36,9 @@ public final class Hud {
     private final Label dateLabel;
     private final Label statusLabel;
     private final Label populationLabel;
+    private final Label youLabel;
+    private final Table sidePanel;
+    private final Label sideLabel;
     private final TextButton pauseButton;
     private final Map<Speed, TextButton> speedButtons = new EnumMap<>(Speed.class);
     private final Map<MapMode, TextButton> modeButtons = new EnumMap<>(MapMode.class);
@@ -51,6 +54,15 @@ public final class Hud {
         statusLabel.setName("status");
         populationLabel = new Label("", skin);
         populationLabel.setName("population");
+        youLabel = new Label("", skin);
+        youLabel.setName("you");
+        sideLabel = new Label("", skin);
+        sideLabel.setName("side");
+        sidePanel = new Table(skin);
+        sidePanel.setBackground("panel");
+        sidePanel.pad(PAD);
+        sidePanel.add(sideLabel).left();
+        sidePanel.setVisible(false);
 
         pauseButton = button("Pause", "pause");
         pauseButton.addListener(new ChangeListener() {
@@ -77,6 +89,7 @@ public final class Hud {
             speedButtons.put(speed, speedButton);
             bar.add(speedButton).padRight(PAD / 2).width(56f);
         }
+        bar.add(youLabel).padLeft(PAD * 2).left();
         bar.add().expandX();
         bar.add(populationLabel).right();
 
@@ -109,7 +122,7 @@ public final class Hud {
         root.top();
         root.add(bar).growX().colspan(2);
         root.row();
-        root.add().expand();
+        root.add(sidePanel).top().left().pad(PAD).expand();
         root.add(provincePanel).top().right().width(PANEL_WIDTH).pad(PAD).expandY();
         root.row();
         root.add(modes).left().colspan(2).pad(PAD);
@@ -152,6 +165,26 @@ public final class Hud {
             provinceTitle.setText(panel.title());
             provinceBody.setText(panel.body());
         }
+    }
+
+    /** Shows or hides the pause and speed buttons (a multiplayer world has a fixed speed). */
+    public void setClockControlsVisible(boolean visible) {
+        pauseButton.setVisible(visible);
+        for (TextButton speedButton : speedButtons.values()) {
+            speedButton.setVisible(visible);
+        }
+    }
+
+    /**
+     * Sets the words about who is playing.
+     *
+     * @param you       what the top bar says about this player (for example "You lead Varnis")
+     * @param sideText  the side panel's text; the panel is hidden when it is empty
+     */
+    public void setSession(String you, String sideText) {
+        youLabel.setText(you);
+        sideLabel.setText(sideText);
+        sidePanel.setVisible(!sideText.isEmpty());
     }
 
     public void draw(float delta) {

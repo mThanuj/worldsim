@@ -123,4 +123,42 @@ class HudTest {
         }, 1);
         assertThat(calls).containsExactly("pause", "speed X2", "speed MAX", "mode HAPPINESS");
     }
+
+    @Test
+    void theClockControlsCanBeHiddenAndTheSessionWordsAreShownOrHidden() {
+        HeadlessHarness.run(new ApplicationAdapter() {
+            @Override
+            public void create() {
+                Hud hud = new Hud(Style.builtIn(), new Hud.Actions() {
+                    @Override
+                    public void togglePause() {}
+
+                    @Override
+                    public void setSpeed(Speed speed) {}
+
+                    @Override
+                    public void setMode(MapMode mode) {}
+                });
+                hud.resize(1280, 800);
+                Actor pause = hud.stage().getRoot().findActor("pause");
+                Actor speed = hud.stage().getRoot().findActor("speed-X5");
+                assertThat(pause.isVisible() && speed.isVisible()).isTrue();
+                hud.setClockControlsVisible(false);
+                assertThat(pause.isVisible() || speed.isVisible()).isFalse();
+                hud.setClockControlsVisible(true);
+                assertThat(pause.isVisible() && speed.isVisible()).isTrue();
+
+                Actor sideLabel = hud.stage().getRoot().findActor("side");
+                assertThat(sideLabel.getParent().isVisible()).as("hidden until there is something to say").isFalse();
+                hud.setSession("You lead Varnis", "Players\n  Ada - Varnis");
+                assertThat(text(hud, "you")).isEqualTo("You lead Varnis");
+                assertThat(text(hud, "side")).isEqualTo("Players\n  Ada - Varnis");
+                assertThat(sideLabel.getParent().isVisible()).isTrue();
+                hud.setSession("Watching", "");
+                assertThat(sideLabel.getParent().isVisible()).isFalse();
+                hud.draw(0.016f);
+                hud.dispose();
+            }
+        }, 2);
+    }
 }
