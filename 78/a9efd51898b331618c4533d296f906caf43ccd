@@ -1,0 +1,20 @@
+core/src/main/java/worldsim/world/ResourceDeposit.java
+  h_2d5efb96d9194b 1-24
+core/src/main/java/worldsim/world/ResourceType.java
+  h_2d5efb96d9194b 1-23
+core/src/main/java/worldsim/world/gen/ResourcePlacer.java
+  h_2d5efb96d9194b 1-101
+core/src/test/java/worldsim/world/gen/ResourcePlacerTest.java
+  h_2d5efb96d9194b 1-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "78a9efd51898b331618c4533d296f906caf43ccd",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
