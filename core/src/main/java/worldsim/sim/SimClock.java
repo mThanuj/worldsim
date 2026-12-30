@@ -45,6 +45,11 @@ public final class SimClock {
 
     /** A readable date such as "year 2, month 3, day 15" (1-based). */
     public String describe() {
+        return describe(day);
+    }
+
+    /** The readable date of a day number, as in {@link #describe()}. */
+    public static String describe(long day) {
         return "year " + (year(day) + 1) + ", month " + (monthOfYear(day) + 1) + ", day " + (dayOfMonth(day) + 1);
     }
 }
