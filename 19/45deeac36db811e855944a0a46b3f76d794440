@@ -1,0 +1,22 @@
+core/src/main/java/worldsim/world/Province.java
+  h_2d5efb96d9194b 1-30
+core/src/main/java/worldsim/world/ProvinceStats.java
+  h_2d5efb96d9194b 1-62
+core/src/main/java/worldsim/world/gen/ProvinceGenerator.java
+  h_2d5efb96d9194b 1-250
+core/src/main/java/worldsim/world/gen/ProvinceLayout.java
+  h_2d5efb96d9194b 1-7
+core/src/test/java/worldsim/world/gen/ProvinceGeneratorTest.java
+  h_2d5efb96d9194b 1-153
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "1945deeac36db811e855944a0a46b3f76d794440",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
