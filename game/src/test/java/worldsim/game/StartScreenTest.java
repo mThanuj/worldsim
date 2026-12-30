@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import worldsim.net.GameClient;
+import worldsim.net.GameVersion;
 import worldsim.net.Protocol;
 import worldsim.sim.Speed;
 
@@ -57,6 +58,12 @@ class StartScreenTest {
 
     private static String status(StartScreen screen) {
         return ((Label) actor(screen, "status")).getText().toString();
+    }
+
+    @Test
+    void theGameVersionIsShown() {
+        withScreen(LaunchOptions.parse(new String[0]), (screen, requests) ->
+                assertThat(((Label) actor(screen, "version")).getText().toString()).isEqualTo(GameVersion.describe()));
     }
 
     @Test

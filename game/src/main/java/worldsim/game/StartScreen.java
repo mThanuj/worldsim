@@ -13,6 +13,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import java.util.function.Consumer;
 import worldsim.net.GameClient;
+import worldsim.net.GameVersion;
 import worldsim.net.Protocol;
 import worldsim.sim.Speed;
 
@@ -95,7 +96,10 @@ final class StartScreen {
         Table form = new Table(skin);
         form.setBackground("panel");
         form.pad(PAD * 3);
-        form.add(new Label("WorldSim", skin)).colspan(2).left().padBottom(PAD * 2).row();
+        Label versionLabel = new Label(GameVersion.describe(), skin);
+        versionLabel.setName("version");
+        form.add(new Label("WorldSim", skin)).colspan(2).left().row();
+        form.add(versionLabel).colspan(2).left().padBottom(PAD * 2).row();
         row(form, "Your name", nameField);
         heading(form, "Play alone");
         row(form, "World seed", seedField);

@@ -7,3 +7,16 @@ description = 'Messages, the binary codec and the transports (in-memory and TCP)
 dependencies {
     api project(':core')
 }
+
+processResources {
+    // worldsim-version.properties says which version of the game this build is.
+    filesMatching('worldsim-version.properties') {
+        filter(org.apache.tools.ant.filters.ReplaceTokens, tokens: [version: gameVersion])
+    }
+    inputs.property('gameVersion', gameVersion)
+}
+
+tasks.named('test') {
+    // GameVersionTest checks that the build put the version in the resource.
+    systemProperty 'worldsim.gameVersion', gameVersion
+}

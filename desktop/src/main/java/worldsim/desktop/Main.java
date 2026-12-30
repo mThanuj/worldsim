@@ -5,6 +5,7 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import worldsim.game.LaunchOptions;
 import worldsim.game.SessionException;
 import worldsim.game.WorldSimApp;
+import worldsim.net.GameVersion;
 
 /** Opens the viewer window. */
 public final class Main {
@@ -22,6 +23,7 @@ public final class Main {
             return;
         }
         if (options.help()) {
+            System.out.println(GameVersion.describe());
             System.out.println(LaunchOptions.usage());
             return;
         }

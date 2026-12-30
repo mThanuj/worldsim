@@ -3,6 +3,7 @@ package worldsim.server;
 import java.io.IOException;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
+import worldsim.net.GameVersion;
 
 /** Runs a dedicated multiplayer server until it is stopped with Ctrl-C. */
 public final class ServerMain {
@@ -19,6 +20,7 @@ public final class ServerMain {
             System.exit(2);
             return;
         }
+        System.out.println(GameVersion.describe());
         if (options.help()) {
             System.out.println(ServerOptions.usage());
             return;
