@@ -2,7 +2,7 @@ plugins {
     id 'application'
 }
 
-description = 'Headless runner: generates worlds and prints reports and ASCII maps.'
+description = 'Headless runners: world generation reports and the founding-camp population curve.'
 
 dependencies {
     implementation project(':core')
@@ -10,4 +10,11 @@ dependencies {
 
 application {
     mainClass = 'worldsim.tools.WorldGenMain'
+}
+
+tasks.register('simrun', JavaExec) {
+    group = 'application'
+    description = 'Runs the founding camps for N years and prints the population curve.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'worldsim.tools.SimMain'
 }
