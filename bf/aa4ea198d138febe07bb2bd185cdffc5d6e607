@@ -1,0 +1,30 @@
+core/src/main/java/worldsim/world/Terrain.java
+  h_2d5efb96d9194b 1-44
+core/src/main/java/worldsim/world/gen/Climate.java
+  h_2d5efb96d9194b 1-4
+core/src/main/java/worldsim/world/gen/ClimateGenerator.java
+  h_2d5efb96d9194b 1-35
+core/src/main/java/worldsim/world/gen/TerrainClassifier.java
+  h_2d5efb96d9194b 1-136
+core/src/test/java/worldsim/world/TerrainTest.java
+  h_2d5efb96d9194b 1-30
+core/src/test/java/worldsim/world/gen/ClimateGeneratorTest.java
+  h_2d5efb96d9194b 1-43
+core/src/test/java/worldsim/world/gen/ContinentsTest.java
+  h_2d5efb96d9194b 1-33
+core/src/test/java/worldsim/world/gen/GenFixture.java
+  h_2d5efb96d9194b 1-75
+core/src/test/java/worldsim/world/gen/TerrainClassifierTest.java
+  h_2d5efb96d9194b 1-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "bfaa4ea198d138febe07bb2bd185cdffc5d6e607",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
