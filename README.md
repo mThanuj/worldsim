@@ -35,8 +35,9 @@ the first free nation or just watch). To skip it, start with `--solo`, `--seed`,
 Controls: drag to pan, scroll to zoom, click a province to open its panel, `1` terrain, `2`
 province, `3` resource, `4` happiness map, `Space` pause or resume, `Esc` clear the selection, `F5`
 reload `game/src/main/resources/style.properties` (colours and sizes) without restarting. The top
-bar shows the date, population and the pause and speed buttons. The viewer saves where you are to
-`build/dev/view-state.properties` every two seconds and on exit.
+bar shows the date, population and the pause and speed buttons. Nothing is saved by default. With
+`--state <file>` (or `--resume`, which uses `build/dev/view-state.properties`) the viewer saves where
+you are every two seconds and on exit, and `--resume` restores it; the hot-reload loop works this way.
 
 Options: `--seed`, `--solo`, `--host`, `--join`, `--port`, `--speed`, `--password`, `--name`,
 `--nation`, `--resume`, `--state`, `--style`, `--help`. Only a solo world saves and resumes its view.

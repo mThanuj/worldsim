@@ -9,14 +9,25 @@ import org.junit.jupiter.api.Test;
 class LaunchOptionsTest {
 
     @Test
-    void defaultsAreSeedOneNoResumeAndTheDefaultStatePath() {
+    void defaultsAreSeedOneNoResumeAndNoSavedView() {
         LaunchOptions options = LaunchOptions.parse(new String[0]);
         assertThat(options.config().seed()).isEqualTo(1);
         assertThat(options.config().width()).isEqualTo(200);
         assertThat(options.resume()).isFalse();
-        assertThat(options.statePath()).isEqualTo(LaunchOptions.DEFAULT_STATE_PATH);
+        assertThat(options.statePath()).isNull();
         assertThat(options.stylePath()).isNull();
         assertThat(options.help()).isFalse();
+    }
+
+    @Test
+    void theViewIsSavedOnlyWhenAskedFor() {
+        assertThat(LaunchOptions.parse(new String[] {"--solo", "--seed", "3"}).statePath()).isNull();
+        assertThat(LaunchOptions.parse(new String[] {"--resume"}).statePath()).isEqualTo(LaunchOptions.DEFAULT_STATE_PATH);
+        assertThat(LaunchOptions.parse(new String[] {"--state", "/tmp/s.properties"}).statePath())
+                .isEqualTo(Path.of("/tmp/s.properties"));
+        assertThat(LaunchOptions.parse(new String[] {"--resume", "--state", "/tmp/s.properties"}).statePath())
+                .isEqualTo(Path.of("/tmp/s.properties"));
+        assertThat(LaunchOptions.usage()).contains("nothing is saved");
     }
 
     @Test

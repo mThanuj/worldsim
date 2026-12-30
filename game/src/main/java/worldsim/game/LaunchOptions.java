@@ -11,7 +11,8 @@ import worldsim.world.gen.WorldGenConfig;
  *
  * @param config     the world to generate and simulate (solo and host)
  * @param resume     true to restore the saved view state (and re-simulate to its day) on start; solo only
- * @param statePath  where the view state is saved and loaded (solo only)
+ * @param statePath  where the view state is saved and loaded (solo only), or null to save nothing; set by
+ *                   {@code --state}, or by {@code --resume} alone to {@link #DEFAULT_STATE_PATH}
  * @param stylePath  a style file to read instead of the built-in one (and to reload on F5), or null
  * @param help       true if usage was requested instead of opening the window
  * @param playMode   the start screen, play alone, host a world for others, or join someone else's world
@@ -60,7 +61,8 @@ public record LaunchOptions(
                   --name <text>     your name as other players see it (default %s)
                   --nation <n|auto|spectate>  the nation to lead when joining (default auto: the first free one)
                   --resume          restore the saved view and continue where it left off (solo only)
-                  --state <file>    view state file (default build/dev/view-state.properties)
+                  --state <file>    save the view here as you play, for --resume (default with --resume: build/dev/view-state.properties;
+                                    without --state or --resume nothing is saved)
                   --style <file>    style file to use and reload with F5 (default: built-in)
                   --help            show this help""".formatted(Protocol.DEFAULT_PORT, DEFAULT_PLAYER_NAME);
     }
@@ -69,7 +71,7 @@ public record LaunchOptions(
     public static LaunchOptions parse(String[] args) {
         long seed = 1;
         boolean resume = false;
-        Path state = DEFAULT_STATE_PATH;
+        Path state = null;
         Path style = null;
         boolean help = false;
         PlayMode playMode = null;
@@ -113,6 +115,9 @@ public record LaunchOptions(
         PlayMode mode = playMode != null ? playMode : soloImplied ? PlayMode.SOLO : PlayMode.MENU;
         if (resume && mode != PlayMode.SOLO) {
             throw new IllegalArgumentException("--resume works only for a solo world");
+        }
+        if (state == null && resume) {
+            state = DEFAULT_STATE_PATH;
         }
         return new LaunchOptions(
                 WorldGenConfig.defaults(seed), resume, state, style, help, mode, port, speed, password, joinHost, name, nation);

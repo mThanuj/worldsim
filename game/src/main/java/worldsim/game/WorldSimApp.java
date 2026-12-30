@@ -6,7 +6,6 @@ import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.ScreenUtils;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.concurrent.atomic.AtomicReference;
 import worldsim.net.GameClient;
 import worldsim.net.Mode;
@@ -30,6 +29,7 @@ public final class WorldSimApp extends ApplicationAdapter {
 
     private final LaunchOptions options;
     private float secondsSinceSave;
+    private boolean viewStateUnsavable;
     private Style style;
     private World world;
     private Session session;
@@ -70,7 +70,9 @@ public final class WorldSimApp extends ApplicationAdapter {
             Gdx.input.setInputProcessor(startScreen.stage());
             return;
         }
-        ViewState saved = options.resume() ? ViewStateFile.load(options.statePath()).orElse(null) : null;
+        ViewState saved = options.resume() && options.statePath() != null
+                ? ViewStateFile.load(options.statePath()).orElse(null)
+                : null;
         StartRequest request = StartRequest.from(options);
         if (saved != null) {
             request = request.withSeed(saved.seed());
@@ -186,13 +188,16 @@ public final class WorldSimApp extends ApplicationAdapter {
     }
 
     void saveViewState() {
-        if (playing != LaunchOptions.PlayMode.SOLO) {
-            return; // the saved view restores a solo world only
+        if (playing != LaunchOptions.PlayMode.SOLO || options.statePath() == null || viewStateUnsavable) {
+            return; // only a solo world is restored, and only when the player asked for a saved view
         }
         try {
             ViewStateFile.save(options.statePath(), captureViewState());
         } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            // A view that cannot be saved must never stop the window: say so once and go on.
+            viewStateUnsavable = true;
+            System.err.println("cannot save the view to " + options.statePath() + ": " + e.getMessage()
+                    + " (carrying on without saving it)");
         }
     }
 

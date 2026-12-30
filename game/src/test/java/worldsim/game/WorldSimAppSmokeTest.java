@@ -154,6 +154,25 @@ class WorldSimAppSmokeTest {
     }
 
     @Test
+    void withoutAStateOptionTheWindowSavesNothingAndReadsNothing() {
+        LaunchOptions options = LaunchOptions.parse(new String[] {"--solo"});
+        assertThat(options.statePath()).isNull();
+        WorldSimApp app = new WorldSimApp(options);
+        HeadlessHarness.run(app, 1280, 800, 3, listener -> app.saveViewState());
+        assertThat(app.client()).isNotNull();
+    }
+
+    @Test
+    void aViewThatCannotBeSavedDoesNotStopTheWindow(@TempDir Path dir) throws IOException {
+        Path blocker = Files.writeString(dir.resolve("not-a-directory"), "x");
+        LaunchOptions options =
+                LaunchOptions.parse(new String[] {"--solo", "--state", blocker.resolve("view-state.properties").toString()});
+        WorldSimApp app = new WorldSimApp(options);
+        HeadlessHarness.run(app, 1280, 800, 3, listener -> app.saveViewState());
+        assertThat(blocker).hasContent("x");
+    }
+
+    @Test
     void resumingRestoresTheDayTheViewAndTheSelectionAndReproducesTheSameWorld(@TempDir Path dir) throws IOException {
         Path file = dir.resolve("view-state.properties");
         ViewState saved = new ViewState(7, 400, Speed.X2, true, MapMode.PROVINCE, 150, 90, 9.0, 12);
