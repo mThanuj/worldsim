@@ -1,0 +1,30 @@
+net/build.gradle
+  h_2d5efb96d9194b 1-9
+net/src/main/java/worldsim/net/ClockAction.java
+  h_2d5efb96d9194b 1-8
+net/src/main/java/worldsim/net/Codec.java
+  h_2d5efb96d9194b 1-311
+net/src/main/java/worldsim/net/Message.java
+  h_2d5efb96d9194b 1-120
+net/src/main/java/worldsim/net/Mode.java
+  h_2d5efb96d9194b 1-9
+net/src/main/java/worldsim/net/Protocol.java
+  h_2d5efb96d9194b 1-26
+net/src/main/java/worldsim/net/ProtocolException.java
+  h_2d5efb96d9194b 1-13
+net/src/test/java/worldsim/net/CodecTest.java
+  h_2d5efb96d9194b 1-215
+settings.gradle
+  h_2d5efb96d9194b 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "0acdcef415031c95b73bcb69713064b1eac38690",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
