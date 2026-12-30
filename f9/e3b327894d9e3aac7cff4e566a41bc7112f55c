@@ -1,0 +1,20 @@
+tools/src/main/java/worldsim/tools/AsciiMapRenderer.java
+  h_2d5efb96d9194b 1-96
+tools/src/main/java/worldsim/tools/WorldReport.java
+  h_2d5efb96d9194b 1-166
+tools/src/test/java/worldsim/tools/AsciiMapRendererTest.java
+  h_2d5efb96d9194b 1-70
+tools/src/test/java/worldsim/tools/WorldReportTest.java
+  h_2d5efb96d9194b 1-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "f9e3b327894d9e3aac7cff4e566a41bc7112f55c",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
