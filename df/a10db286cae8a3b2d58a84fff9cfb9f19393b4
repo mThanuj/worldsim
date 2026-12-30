@@ -1,0 +1,24 @@
+server/build.gradle
+  h_2d5efb96d9194b 2,12-15
+server/src/main/java/worldsim/server/DedicatedServer.java
+  h_2d5efb96d9194b 1-58
+server/src/main/java/worldsim/server/ServerMain.java
+  h_2d5efb96d9194b 1-40
+server/src/main/java/worldsim/server/ServerOptions.java
+  h_2d5efb96d9194b 1-87
+server/src/test/java/worldsim/server/DedicatedServerTcpTest.java
+  h_2d5efb96d9194b 1-120
+server/src/test/java/worldsim/server/ServerOptionsTest.java
+  h_2d5efb96d9194b 1-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "dfa10db286cae8a3b2d58a84fff9cfb9f19393b4",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
