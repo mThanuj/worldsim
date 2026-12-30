@@ -1,0 +1,16 @@
+README.md
+  h_2d5efb96d9194b 55-57
+scripts/dev.sh
+  h_2d5efb96d9194b 6,13-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "54057c94be1df9eec767ce1cc79893fd0f68681c",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
