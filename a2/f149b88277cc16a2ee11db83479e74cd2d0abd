@@ -1,0 +1,20 @@
+core/src/main/java/worldsim/world/Settlement.java
+  h_2d5efb96d9194b 1-12
+core/src/main/java/worldsim/world/SettlementKind.java
+  h_2d5efb96d9194b 1-8
+core/src/main/java/worldsim/world/gen/StartPlacer.java
+  h_2d5efb96d9194b 1-179
+core/src/test/java/worldsim/world/gen/StartPlacerTest.java
+  h_2d5efb96d9194b 1-107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "a2f149b88277cc16a2ee11db83479e74cd2d0abd",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
