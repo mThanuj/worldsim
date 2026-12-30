@@ -1,0 +1,32 @@
+desktop/build.gradle
+  h_2d5efb96d9194b 1-19
+desktop/src/main/java/worldsim/desktop/Main.java
+  h_2d5efb96d9194b 1-34
+game/build.gradle
+  h_2d5efb96d9194b 1-12
+game/src/main/java/worldsim/game/LaunchOptions.java
+  h_2d5efb96d9194b 1-64
+game/src/main/java/worldsim/game/WorldSimApp.java
+  h_2d5efb96d9194b 1-23
+game/src/test/java/worldsim/game/HeadlessHarness.java
+  h_2d5efb96d9194b 1-147
+game/src/test/java/worldsim/game/LaunchOptionsTest.java
+  h_2d5efb96d9194b 1-51
+game/src/test/java/worldsim/game/WorldSimAppSmokeTest.java
+  h_2d5efb96d9194b 1-30
+gradle.properties
+  h_2d5efb96d9194b 1-2
+settings.gradle
+  h_2d5efb96d9194b 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "2c564ba57356761e9f335ef0b83c73b9ab6a08ed",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
