@@ -7,8 +7,8 @@ people can overthrow you. The full design is in
 
 ## Status
 
-Milestone M2: humans, households, needs, happiness and lifecycle for the founding camps, with a
-headless population runner. There is no game window yet.
+Milestone M2.1: a desktop viewer (map, camps, time controls, province panel) on top of M2 (humans,
+households, needs, happiness and lifecycle for the founding camps) with a hot-reload dev loop.
 
 ## Build and test
 
@@ -17,6 +17,32 @@ Requires Java 21. The Gradle wrapper downloads Gradle itself.
 ```
 ./gradlew build
 ```
+
+## Open the viewer
+
+```
+./gradlew :desktop:run --args="--seed 42"
+```
+
+Controls: drag to pan, scroll to zoom, click a province to open its panel, `1` terrain, `2`
+province, `3` resource, `4` happiness map, `Space` pause or resume, `Esc` clear the selection, `F5`
+reload `game/src/main/resources/style.properties` (colours and sizes) without restarting. The top
+bar shows the date, population and the pause and speed buttons. The viewer saves where you are to
+`build/dev/view-state.properties` every two seconds and on exit.
+
+Options: `--seed`, `--resume`, `--state`, `--style`, `--help`.
+
+## Hot reload
+
+```
+scripts/dev.sh --seed 42
+```
+
+Recompiles on every save (`gradlew -t :desktop:classes`) and relaunches the window when the
+compiled classes change. The relaunch passes `--resume`: the world is rebuilt from the same seed,
+the simulation is re-run to the saved day, and the camera, speed, map mode and selected province
+come back as they were. Closing the window stops the loop. Style-only changes do not need a
+restart: edit `style.properties` and press `F5`.
 
 ## Generate a world
 
@@ -41,4 +67,8 @@ camp, and an invariant check. The same seed and year count always give the same 
 
 - `core`: the simulation (pure Java, no libGDX). World generation (`world`), humans and
   households (`people`), goods and foraging (`economy`), and the daily systems (`sim`).
+- `game`: the libGDX viewer (map mesh, input, panels, view state). Depends on `core`; `core`
+  never depends on it.
+- `desktop`: the LWJGL3 launcher (`worldsim.desktop.Main`) and the hot-reload launcher
+  (`worldsim.desktop.DevLauncher`).
 - `tools`: headless runners (`worldsim.tools.WorldGenMain` and `worldsim.tools.SimMain`).
