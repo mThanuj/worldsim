@@ -1,0 +1,16 @@
+core/src/main/java/worldsim/world/gen/StartPlacer.java
+  h_2d5efb96d9194b 6,22-25,86-87,99,101-102,104-105
+core/src/test/java/worldsim/world/gen/StartPlacerForageTest.java
+  h_2d5efb96d9194b 1-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "5da1e92e63e1489fca5dcc8b951165a1bd6fbbbe",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
