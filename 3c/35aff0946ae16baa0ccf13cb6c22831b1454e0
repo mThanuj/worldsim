@@ -1,0 +1,22 @@
+core/src/main/java/worldsim/economy/ForageCapacity.java
+  h_2d5efb96d9194b 1-41
+core/src/main/java/worldsim/economy/Good.java
+  h_2d5efb96d9194b 1-33
+core/src/main/java/worldsim/economy/Stockpile.java
+  h_2d5efb96d9194b 1-83
+core/src/test/java/worldsim/economy/ForageCapacityTest.java
+  h_2d5efb96d9194b 1-49
+core/src/test/java/worldsim/economy/StockpileTest.java
+  h_2d5efb96d9194b 1-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "3c35aff0946ae16baa0ccf13cb6c22831b1454e0",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
