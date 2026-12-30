@@ -1,0 +1,24 @@
+game/src/main/java/worldsim/game/MapInputHandler.java
+  h_2d5efb96d9194b 1-106
+game/src/main/java/worldsim/game/MapMesh.java
+  h_2d5efb96d9194b 1-146
+game/src/main/java/worldsim/game/WorldSimApp.java
+  h_2d5efb96d9194b 4-5,7-11,13,17-25,35-95,98-128
+game/src/test/java/worldsim/game/MapInputHandlerTest.java
+  h_2d5efb96d9194b 1-96
+game/src/test/java/worldsim/game/MapMeshTest.java
+  h_2d5efb96d9194b 1-60
+game/src/test/java/worldsim/game/WorldSimAppSmokeTest.java
+  h_2d5efb96d9194b 7,19-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "d5d1a9b105df2f9e28cc4e02f72c3a23caefb833",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
