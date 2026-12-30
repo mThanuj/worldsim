@@ -6,20 +6,30 @@ import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.ScreenUtils;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import worldsim.sim.Simulation;
 import worldsim.sim.SimulationRunner;
 import worldsim.sim.Snapshot;
 import worldsim.sim.Speed;
 import worldsim.world.World;
+import worldsim.world.gen.WorldGenConfig;
 import worldsim.world.gen.WorldGenerator;
 
-/** The viewer application: generates the world, runs the simulation and draws the map. */
+/**
+ * The viewer application: generates the world, runs the simulation and draws the map. The view
+ * state is saved every {@link #SAVE_INTERVAL_SECONDS} seconds and on exit; started with
+ * {@code --resume}, it re-simulates to the saved day and restores the view.
+ */
 public final class WorldSimApp extends ApplicationAdapter {
+
+    /** How often the view state is written while the window is open. */
+    static final float SAVE_INTERVAL_SECONDS = 2f;
 
     /** While the happiness map shows, its colours are recomputed at most this often (in seconds) as days pass. */
     static final float COLOR_REFRESH_SECONDS = 0.25f;
 
     private final LaunchOptions options;
+    private float secondsSinceSave;
     private Style style;
     private World world;
     private SimulationRunner runner;
@@ -46,8 +56,15 @@ public final class WorldSimApp extends ApplicationAdapter {
     @Override
     public void create() {
         style = loadStyle();
-        world = WorldGenerator.generate(options.config());
+        ViewState saved = options.resume() ? ViewStateFile.load(options.statePath()).orElse(null) : null;
+        WorldGenConfig config = saved == null ? options.config() : WorldGenConfig.defaults(saved.seed());
+        world = WorldGenerator.generate(config);
         runner = new SimulationRunner(Simulation.create(world));
+        if (saved != null) {
+            runner.advanceDays(saved.day());
+            runner.setSpeed(saved.speed());
+            runner.setPaused(saved.paused());
+        }
         runner.start();
         layout = new HexLayout(world.grid(), 1.0);
         cameraModel = new CameraModel(
@@ -90,6 +107,27 @@ public final class WorldSimApp extends ApplicationAdapter {
         });
         hud = newHud();
         Gdx.input.setInputProcessor(new InputMultiplexer(hud.stage(), input));
+        if (saved != null) {
+            mode = saved.mode();
+            selectedProvince = saved.selectedProvince() < world.provinces().size() ? saved.selectedProvince() : -1;
+            cameraModel.set(saved.cameraX(), saved.cameraY(), saved.zoom());
+            refreshColors();
+        }
+    }
+
+    /** The current view as a state that {@code --resume} can restore. */
+    ViewState captureViewState() {
+        return new ViewState(
+                world.seed(), runner.snapshot().day(), runner.speed(), runner.isPaused(), mode,
+                cameraModel.centerX(), cameraModel.centerY(), cameraModel.zoom(), selectedProvince);
+    }
+
+    void saveViewState() {
+        try {
+            ViewStateFile.save(options.statePath(), captureViewState());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private Hud newHud() {
@@ -166,10 +204,16 @@ public final class WorldSimApp extends ApplicationAdapter {
                 selectedProvince < 0 ? null : ProvincePanelModel.of(world, snapshot, selectedProvince);
         hud.update(snapshot, runner.isPaused(), runner.speed(), mode, panel);
         hud.draw(Gdx.graphics.getDeltaTime());
+        secondsSinceSave += Gdx.graphics.getDeltaTime();
+        if (secondsSinceSave >= SAVE_INTERVAL_SECONDS) {
+            secondsSinceSave = 0;
+            saveViewState();
+        }
     }
 
     @Override
     public void dispose() {
+        saveViewState();
         runner.stop();
         mapMesh.dispose();
         overlay.dispose();

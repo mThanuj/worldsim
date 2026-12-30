@@ -8,21 +8,34 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import worldsim.world.Settlement;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import worldsim.sim.Simulation;
+import worldsim.sim.Snapshot;
 import worldsim.sim.Speed;
+import worldsim.world.gen.WorldGenConfig;
+import worldsim.world.gen.WorldGenerator;
 
 class WorldSimAppSmokeTest {
 
+    /** Default options, with the view state kept in a temporary directory so tests never write into the project. */
+    private static LaunchOptions launch(Path dir) {
+        return LaunchOptions.parse(new String[] {"--state", dir.resolve("view-state.properties").toString()});
+    }
+
     @Test
-    void theAppCreatesRendersAndDisposesWithoutAWindow() {
-        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[0]));
+    void theAppCreatesRendersAndDisposesWithoutAWindow(@TempDir Path dir) {
+        WorldSimApp app = new WorldSimApp(launch(dir));
         HeadlessHarness.run(app, 5);
         assertThat(app.options().config().seed()).isEqualTo(1);
     }
 
     @Test
-    void panZoomAndModeKeysWorkThroughTheRenderLoop() {
-        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[0]));
+    void panZoomAndModeKeysWorkThroughTheRenderLoop(@TempDir Path dir) {
+        WorldSimApp app = new WorldSimApp(launch(dir));
         double[] zoom = new double[2];
         HeadlessHarness.run(app, 1280, 800, 8, listener -> {
             MapInputHandler input = app.inputHandler();
@@ -43,8 +56,8 @@ class WorldSimAppSmokeTest {
     }
 
     @Test
-    void clickingACampSelectsItsProvinceAndEscapeClearsIt() {
-        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[0]));
+    void clickingACampSelectsItsProvinceAndEscapeClearsIt(@TempDir Path dir) {
+        WorldSimApp app = new WorldSimApp(launch(dir));
         int[] selected = new int[3];
         HeadlessHarness.run(app, 1280, 800, 4, listener -> {
             worldsim.world.Settlement settlement = app.world().settlements().get(0);
@@ -65,8 +78,8 @@ class WorldSimAppSmokeTest {
     }
 
     @Test
-    void selectingAProvinceShowsItsPanelAndTheModeButtonsSwitchTheMap() {
-        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[0]));
+    void selectingAProvinceShowsItsPanelAndTheModeButtonsSwitchTheMap(@TempDir Path dir) {
+        WorldSimApp app = new WorldSimApp(launch(dir));
         String[] seen = new String[3];
         HeadlessHarness.run(app, 1280, 800, 4, listener -> {
             Settlement settlement = app.world().settlements().get(0);
@@ -87,8 +100,8 @@ class WorldSimAppSmokeTest {
     }
 
     @Test
-    void spaceTogglesThePausedFlag() {
-        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[0]));
+    void spaceTogglesThePausedFlag(@TempDir Path dir) {
+        WorldSimApp app = new WorldSimApp(launch(dir));
         boolean[] states = new boolean[2];
         HeadlessHarness.run(app, 1280, 800, 2, listener -> {
             states[0] = app.runner().isPaused();
@@ -100,8 +113,8 @@ class WorldSimAppSmokeTest {
     }
 
     @Test
-    void theTopBarButtonsControlTheRunner() {
-        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[0]));
+    void theTopBarButtonsControlTheRunner(@TempDir Path dir) {
+        WorldSimApp app = new WorldSimApp(launch(dir));
         Object[] seen = new Object[3];
         HeadlessHarness.run(app, 1280, 800, 3, listener -> {
             app.hud().stage().getRoot().findActor("speed-X5").fire(new ChangeListener.ChangeEvent());
@@ -116,13 +129,61 @@ class WorldSimAppSmokeTest {
     }
 
     @Test
-    void reloadingTheStyleKeepsTheWindowWorking() {
-        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[0]));
+    void reloadingTheStyleKeepsTheWindowWorking(@TempDir Path dir) {
+        WorldSimApp app = new WorldSimApp(launch(dir));
         HeadlessHarness.run(app, 1280, 800, 4, listener -> {
             app.inputHandler().keyDown(Input.Keys.F5);
             app.inputHandler().keyDown(Input.Keys.NUM_2);
         });
         assertThat(app.mode()).isEqualTo(MapMode.PROVINCE);
+    }
+
+    @Test
+    void theViewStateIsSavedOnExit(@TempDir Path dir) {
+        Path file = dir.resolve("view-state.properties");
+        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[] {"--seed", "5", "--state", file.toString()}));
+        HeadlessHarness.run(app, 1280, 800, 3, listener -> app.inputHandler().keyDown(Input.Keys.NUM_3));
+        ViewState state = ViewStateFile.load(file).orElseThrow();
+        assertThat(state.seed()).isEqualTo(5);
+        assertThat(state.mode()).isEqualTo(MapMode.RESOURCE);
+        assertThat(state.paused()).isTrue();
+        assertThat(state.selectedProvince()).isEqualTo(-1);
+    }
+
+    @Test
+    void resumingRestoresTheDayTheViewAndTheSelectionAndReproducesTheSameWorld(@TempDir Path dir) throws IOException {
+        Path file = dir.resolve("view-state.properties");
+        ViewState saved = new ViewState(7, 400, Speed.X2, true, MapMode.PROVINCE, 150, 90, 9.0, 12);
+        ViewStateFile.save(file, saved);
+        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[] {"--resume", "--state", file.toString()}));
+        ViewState[] restored = new ViewState[1];
+        Snapshot[] snapshot = new Snapshot[1];
+        HeadlessHarness.run(app, 1280, 800, 3, listener -> {
+            restored[0] = app.captureViewState();
+            snapshot[0] = app.runner().snapshot();
+        });
+        assertThat(restored[0].seed()).isEqualTo(7);
+        assertThat(restored[0].day()).isEqualTo(400);
+        assertThat(restored[0].speed()).isEqualTo(Speed.X2);
+        assertThat(restored[0].paused()).isTrue();
+        assertThat(restored[0].mode()).isEqualTo(MapMode.PROVINCE);
+        assertThat(restored[0].selectedProvince()).isEqualTo(12);
+        assertThat(restored[0].zoom()).isEqualTo(9.0);
+        assertThat(restored[0].cameraX()).isEqualTo(150);
+        Simulation fresh = Simulation.create(WorldGenerator.generate(WorldGenConfig.defaults(7)));
+        fresh.runDays(400);
+        assertThat(snapshot[0]).isEqualTo(Snapshot.of(fresh));
+    }
+
+    @Test
+    void resumingWithoutAUsableStateStartsFresh(@TempDir Path dir) throws IOException {
+        Path file = dir.resolve("view-state.properties");
+        Files.writeString(file, "garbage");
+        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[] {"--resume", "--seed", "3", "--state", file.toString()}));
+        long[] day = new long[1];
+        HeadlessHarness.run(app, 1280, 800, 2, listener -> day[0] = app.runner().snapshot().day());
+        assertThat(day[0]).isZero();
+        assertThat(app.captureViewState().seed()).isEqualTo(3);
     }
 
     @Test
@@ -139,8 +200,8 @@ class WorldSimAppSmokeTest {
     }
 
     @Test
-    void theHappinessMapIsRecolouredAsDaysPass() {
-        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[0]));
+    void theHappinessMapIsRecolouredAsDaysPass(@TempDir Path dir) {
+        WorldSimApp app = new WorldSimApp(launch(dir));
         HeadlessHarness.run(app, 1280, 800, 90, listener -> {
             app.inputHandler().keyDown(Input.Keys.NUM_4);
             app.runner().setSpeed(Speed.MAX);
