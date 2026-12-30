@@ -104,6 +104,12 @@ public final class WorldSimApp extends ApplicationAdapter {
                 runner.setSpeed(speed);
                 runner.setPaused(false);
             }
+
+            @Override
+            public void setMode(MapMode newMode) {
+                mode = newMode;
+                refreshColors();
+            }
         });
         created.resize(cameraModel.viewWidth(), cameraModel.viewHeight());
         return created;
@@ -156,7 +162,9 @@ public final class WorldSimApp extends ApplicationAdapter {
         overlay.draw(camera, cameraModel, runner.snapshot(), selectedProvince);
         Snapshot snapshot = runner.snapshot();
         keepHappinessMapCurrent(snapshot, Gdx.graphics.getDeltaTime());
-        hud.update(snapshot, runner.isPaused(), runner.speed());
+        ProvincePanelModel.Panel panel =
+                selectedProvince < 0 ? null : ProvincePanelModel.of(world, snapshot, selectedProvince);
+        hud.update(snapshot, runner.isPaused(), runner.speed(), mode, panel);
         hud.draw(Gdx.graphics.getDeltaTime());
     }
 

@@ -39,18 +39,53 @@ class HudTest {
 
                     @Override
                     public void setSpeed(Speed speed) {}
+
+                    @Override
+                    public void setMode(MapMode mode) {}
                 });
                 hud.resize(1280, 800);
-                hud.update(SNAPSHOT, true, Speed.X1);
+                hud.update(SNAPSHOT, true, Speed.X1, MapMode.TERRAIN, null);
                 assertThat(text(hud, "date")).isEqualTo("Year 1, month 4, day 11");
                 assertThat(text(hud, "status")).isEqualTo("Paused");
                 assertThat(text(hud, "population")).isEqualTo("Population 60");
                 assertThat(text(hud, "pause")).isEqualTo("Play");
-                hud.update(SNAPSHOT, false, Speed.X5);
+                hud.update(SNAPSHOT, false, Speed.X5, MapMode.RESOURCE, null);
                 assertThat(text(hud, "status")).isEqualTo("Running 5x");
                 assertThat(text(hud, "pause")).isEqualTo("Pause");
                 assertThat(((TextButton) hud.stage().getRoot().findActor("speed-X5")).isChecked()).isTrue();
                 assertThat(((TextButton) hud.stage().getRoot().findActor("speed-X1")).isChecked()).isFalse();
+                assertThat(((TextButton) hud.stage().getRoot().findActor("mode-RESOURCE")).isChecked()).isTrue();
+                assertThat(((TextButton) hud.stage().getRoot().findActor("mode-TERRAIN")).isChecked()).isFalse();
+                hud.draw(0.016f);
+                hud.dispose();
+            }
+        }, 1);
+    }
+
+    @Test
+    void theProvincePanelAppearsOnlyWhileAProvinceIsSelected() {
+        HeadlessHarness.run(new ApplicationAdapter() {
+            @Override
+            public void create() {
+                Hud hud = new Hud(Style.builtIn(), new Hud.Actions() {
+                    @Override
+                    public void togglePause() {}
+
+                    @Override
+                    public void setSpeed(Speed speed) {}
+
+                    @Override
+                    public void setMode(MapMode mode) {}
+                });
+                hud.resize(1280, 800);
+                Actor title = hud.stage().getRoot().findActor("province-title");
+                hud.update(SNAPSHOT, true, Speed.X1, MapMode.TERRAIN, null);
+                assertThat(title.getParent().isVisible()).isFalse();
+                hud.update(SNAPSHOT, true, Speed.X1, MapMode.TERRAIN,
+                        new ProvincePanelModel.Panel("Eastmoor", List.of("Land tiles: 80", "Fishing: 5 tiles")));
+                assertThat(title.getParent().isVisible()).isTrue();
+                assertThat(text(hud, "province-title")).isEqualTo("Eastmoor");
+                assertThat(text(hud, "province-body")).isEqualTo("Land tiles: 80\nFishing: 5 tiles");
                 hud.draw(0.016f);
                 hud.dispose();
             }
@@ -73,13 +108,19 @@ class HudTest {
                     public void setSpeed(Speed speed) {
                         calls.add("speed " + speed);
                     }
+
+                    @Override
+                    public void setMode(MapMode mode) {
+                        calls.add("mode " + mode);
+                    }
                 });
                 click(hud.stage().getRoot().findActor("pause"));
                 click(hud.stage().getRoot().findActor("speed-X2"));
                 click(hud.stage().getRoot().findActor("speed-MAX"));
+                click(hud.stage().getRoot().findActor("mode-HAPPINESS"));
                 hud.dispose();
             }
         }, 1);
-        assertThat(calls).containsExactly("pause", "speed X2", "speed MAX");
+        assertThat(calls).containsExactly("pause", "speed X2", "speed MAX", "mode HAPPINESS");
     }
 }

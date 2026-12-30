@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import worldsim.world.Settlement;
 import org.junit.jupiter.api.Test;
 import worldsim.sim.Speed;
 
@@ -60,6 +62,28 @@ class WorldSimAppSmokeTest {
         });
         assertThat(selected[1]).isEqualTo(selected[0]);
         assertThat(selected[2]).isEqualTo(-1);
+    }
+
+    @Test
+    void selectingAProvinceShowsItsPanelAndTheModeButtonsSwitchTheMap() {
+        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[0]));
+        String[] seen = new String[3];
+        HeadlessHarness.run(app, 1280, 800, 4, listener -> {
+            Settlement settlement = app.world().settlements().get(0);
+            CameraModel camera = app.cameraModel();
+            camera.set(app.layout().centerX(settlement.homeTile()), app.layout().centerY(settlement.homeTile()), 12.0);
+            int sx = (int) Math.round(camera.screenX(app.layout().centerX(settlement.homeTile())));
+            int sy = (int) Math.round(camera.screenY(app.layout().centerY(settlement.homeTile())));
+            app.inputHandler().touchDown(sx, sy, 0, 0);
+            app.inputHandler().touchUp(sx, sy, 0, 0);
+            app.hud().stage().getRoot().findActor("mode-HAPPINESS").fire(new ChangeListener.ChangeEvent());
+            app.render();
+            seen[0] = ((Label) app.hud().stage().getRoot().findActor("province-title")).getText().toString();
+            seen[1] = app.world().province(settlement.provinceId()).name();
+            seen[2] = app.mode().name();
+        });
+        assertThat(seen[0]).isEqualTo(seen[1]);
+        assertThat(seen[2]).isEqualTo("HAPPINESS");
     }
 
     @Test
