@@ -4,14 +4,15 @@
 - **Status:** Approved design (brainstorm 2026-12-30). Numbers marked *default* are starting
   values to be tuned during balancing, not fixed requirements.
 - **Amendments:** `2026-12-30-worldsim-tile-model-v2.md` (richer tiles, rivers, lakes, seas; milestone M2.5);
-  `2026-12-30-worldsim-viewer.md` (first window and hot reload; milestone M2.1).
+  `2026-12-30-worldsim-viewer.md` (first window and hot reload; milestone M2.1);
+  `2026-12-30-worldsim-multiplayer.md` (client and server, friends in one world, packaged apps; milestones M2.2 and M2.3).
 - **Scope:** Whole-game design. Each roadmap milestone (section 15) gets its own implementation
   plan that must conform to this spec.
 
 ## 1. Vision
 
-A single-player, real-time-with-pause world simulator written in Java. You are the leader of a
-small founding group on an unclaimed, procedurally generated world. Every human is simulated
+A real-time world simulator written in Java, played alone (with pause) or with friends (each human
+leading their own nation, no pause). You are the leader of a small founding group on an unclaimed, procedurally generated world. Every human is simulated
 individually with layered needs. You never control people directly: you issue construction
 orders, set labor priorities and pass laws, and the population reacts. Buildings cost real
 resources produced by real workers, resources flow through production chains, and everything
@@ -23,8 +24,8 @@ conquest, prosperity or outlasting every rival.
 
 | Area | Decision |
 |---|---|
-| Players | Single-player; 7 AI rivals |
-| Time | Real-time with pause; 1 tick = 1 day; speeds pause / 1x / 2x / 5x / max |
+| Players | One human per nation: solo (you and 7 AI rivals) or up to 8 humans, AI filling empty nations; authoritative server (`2026-12-30-worldsim-multiplayer.md`) |
+| Time | Real-time; 1 tick = 1 day. Solo: pause / 1x / 2x / 5x / max. Multiplayer: one fixed speed set by the server, no pause |
 | Humans | Every human simulated individually; late-game cap 50k–200k worldwide |
 | Needs | 4-layer gated ladder: Survival → Safety → Belonging → Freedom |
 | Start | From scratch: ~50 people + Chieftain's Hall on unclaimed land |
@@ -48,7 +49,9 @@ conquest, prosperity or outlasting every rival.
 |---|---|---|
 | `core` | The entire simulation. Pure Java 21. **No libGDX dependency.** | Jackson (data files) only |
 | `tools` | Headless runner: `--seed <n> --years <n>`, prints yearly stats, ASCII map dump | `core` |
-| `game` | libGDX screens, map renderer, scene2d.ui panels, input (created in M2.1) | `core`, libGDX |
+| `net` | Messages, binary codec, in-memory and TCP transports (created in M2.2) | `core` |
+| `server` | `GameServer`, player slots, clock modes, dedicated `ServerMain` (created in M2.2) | `core`, `net` |
+| `game` | libGDX screens, map renderer, scene2d.ui panels, input (created in M2.1) | `core`, `net`, `server`, libGDX |
 | `desktop` | LWJGL3 launcher (macOS and Windows) and the dev launcher (created in M2.1) | `game` |
 
 Core packages (base package `worldsim`):
@@ -97,6 +100,9 @@ A **Movement** is a group of discontented people inside a nation (section 8). Th
   a thread-safe `CommandQueue`, applied at the start of the next tick.
 - AI rulers issue the same `Command` types through the same queue and read the same information
   a human player would see.
+- The window talks to a `GameClient`, which is either in-process (solo, in-memory transport) or
+  remote (TCP); either way commands go to the server, which validates them and applies them at the
+  start of a tick (see `2026-12-30-worldsim-multiplayer.md`).
 
 ### 3.4 Determinism
 
@@ -521,6 +527,8 @@ Each milestone ends with something runnable and gets its own implementation plan
 |---|---|---|
 | M1 | Gradle skeleton + world generation (terrain, tile resources, provinces, adjacency, start placement) + headless runner | ASCII map dump + resource and province stats from a seed |
 | M2 | Humans, households, needs, happiness, lifecycle; founding group in a communal camp (foraging and hand-gathering only) | Headless population curve of a 50-person camp |
+| M2.2 | Client and server: `net` and `server` modules, `GameClient`, solo through the same path, Host and Join with a start screen, spectators, dedicated `ServerMain` | Two windows in one world on one Mac; a dedicated server others can join |
+| M2.3 | Packaging and releases: self-contained apps (macOS, Windows) and a server zip, release workflow | Send a friend a download that runs without Java |
 | M2.5 | World model v2: per-tile attributes, 17 terrain types, rivers, lakes, seas; M2 calibration re-run | ASCII map with rivers, lakes and seas; per-type and water statistics; re-run population sweep |
 | M2.1 | Viewer: libGDX window with the hex map, founding camps running live, time controls, province panel, and hot reload (auto-restart that keeps your place) | Watch the world and camps grow in a window; save a file and see the change |
 | M3 | Goods, recipes, buildings, construction queue, labor priorities, rations, tool wear, storage and spoilage, self-built housing, resource regrowth | Headless: settlement grows from 50 people over 20 years without collapsing |
@@ -535,5 +543,5 @@ Each milestone ends with something runnable and gets its own implementation plan
 ## 16. Deferred (out of scope for v1)
 
 State debt, currency minting as a policy, tech trees, soil exhaustion, extra
-goods (cloth, glass, etc.), religion and culture, multiplayer, difficulty bonuses for AI, tactical battles,
+goods (cloth, glass, etc.), religion and culture, accounts and NAT traversal for multiplayer, difficulty bonuses for AI, tactical battles,
 modding support beyond the JSON data files.
