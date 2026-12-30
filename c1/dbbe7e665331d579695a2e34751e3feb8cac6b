@@ -1,0 +1,30 @@
+game/src/main/java/worldsim/game/CameraModel.java
+  h_2d5efb96d9194b 82-91
+game/src/main/java/worldsim/game/MapPicker.java
+  h_2d5efb96d9194b 1-20
+game/src/main/java/worldsim/game/OverlayRenderer.java
+  h_2d5efb96d9194b 1-129
+game/src/main/java/worldsim/game/ProvinceBorders.java
+  h_2d5efb96d9194b 1-80
+game/src/main/java/worldsim/game/WorldSimApp.java
+  h_2d5efb96d9194b 24-25,48,58-60,70,75-77,114,121,140-151
+game/src/test/java/worldsim/game/CameraModelTest.java
+  h_2d5efb96d9194b 34-47
+game/src/test/java/worldsim/game/MapPickerTest.java
+  h_2d5efb96d9194b 1-59
+game/src/test/java/worldsim/game/ProvinceBordersTest.java
+  h_2d5efb96d9194b 1-100
+game/src/test/java/worldsim/game/WorldSimAppSmokeTest.java
+  h_2d5efb96d9194b 41-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "c1dbbe7e665331d579695a2e34751e3feb8cac6b",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
