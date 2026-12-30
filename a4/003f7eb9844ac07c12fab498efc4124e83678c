@@ -1,0 +1,20 @@
+core/src/main/java/worldsim/people/Household.java
+  h_2d5efb96d9194b 1-37
+core/src/main/java/worldsim/people/Human.java
+  h_2d5efb96d9194b 1-136
+core/src/main/java/worldsim/people/Population.java
+  h_2d5efb96d9194b 1-73
+core/src/test/java/worldsim/people/PopulationTest.java
+  h_2d5efb96d9194b 1-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "a4003f7eb9844ac07c12fab498efc4124e83678c",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
