@@ -1,0 +1,18 @@
+server/src/main/java/worldsim/server/GameServer.java
+  h_2d5efb96d9194b 1-441
+server/src/test/java/worldsim/server/GameServerTest.java
+  h_2d5efb96d9194b 1-397
+server/src/test/java/worldsim/server/TestPlayer.java
+  h_2d5efb96d9194b 1-92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "1da4d3a6f671e5ad7fcd4da02aa5bd4b2b60b7c1",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
