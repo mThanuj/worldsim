@@ -1,0 +1,16 @@
+core/src/main/java/worldsim/world/gen/ValueNoise.java
+  h_2d5efb96d9194b 1-52
+core/src/test/java/worldsim/world/gen/ValueNoiseTest.java
+  h_2d5efb96d9194b 1-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "af9f050effec285038acd99b1d4a84478a77c3c7",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
