@@ -1,0 +1,22 @@
+core/src/main/java/worldsim/world/Tile.java
+  h_2d5efb96d9194b 1-11
+core/src/main/java/worldsim/world/World.java
+  h_2d5efb96d9194b 1-100
+core/src/main/java/worldsim/world/gen/WorldGenerator.java
+  h_2d5efb96d9194b 1-33
+core/src/test/java/worldsim/world/WorldTest.java
+  h_2d5efb96d9194b 1-25
+core/src/test/java/worldsim/world/gen/WorldGeneratorTest.java
+  h_2d5efb96d9194b 1-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "519f2a4912d72a862f06c248a13608e2448c7f38",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
