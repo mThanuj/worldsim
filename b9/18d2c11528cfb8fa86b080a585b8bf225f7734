@@ -1,0 +1,28 @@
+core/src/main/java/worldsim/sim/AppliedCommand.java
+  h_2d5efb96d9194b 1-9
+core/src/main/java/worldsim/sim/Command.java
+  h_2d5efb96d9194b 1-18
+core/src/main/java/worldsim/sim/CommandQueue.java
+  h_2d5efb96d9194b 1-36
+core/src/main/java/worldsim/sim/Simulation.java
+  h_2d5efb96d9194b 33-34,99-112,115-118
+core/src/main/java/worldsim/sim/SimulationRunner.java
+  h_2d5efb96d9194b 36-40
+core/src/test/java/worldsim/sim/CommandQueueTest.java
+  h_2d5efb96d9194b 1-77
+core/src/test/java/worldsim/sim/RecordingCommand.java
+  h_2d5efb96d9194b 1-16
+core/src/test/java/worldsim/sim/SimulationCommandTest.java
+  h_2d5efb96d9194b 1-126
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "b918d2c11528cfb8fa86b080a585b8bf225f7734",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
