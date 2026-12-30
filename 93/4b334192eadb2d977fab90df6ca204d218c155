@@ -1,0 +1,22 @@
+README.md
+  h_2d5efb96d9194b 38-40
+game/src/main/java/worldsim/game/LaunchOptions.java
+  h_2d5efb96d9194b 14-15,64-65,74,119-121
+game/src/main/java/worldsim/game/WorldSimApp.java
+  h_2d5efb96d9194b 32,73-75,191-192,197-200
+game/src/test/java/worldsim/game/LaunchOptionsTest.java
+  h_2d5efb96d9194b 12,17,22-32
+game/src/test/java/worldsim/game/WorldSimAppSmokeTest.java
+  h_2d5efb96d9194b 156-174
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "934b334192eadb2d977fab90df6ca204d218c155",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
