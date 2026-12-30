@@ -1,0 +1,9 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Messages, the binary codec and the transports (in-memory and TCP) between game clients and the server.'
+
+dependencies {
+    api project(':core')
+}
