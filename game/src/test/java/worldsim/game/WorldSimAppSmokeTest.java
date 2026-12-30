@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import org.junit.jupiter.api.Test;
+import worldsim.sim.Speed;
 
 class WorldSimAppSmokeTest {
 
@@ -74,6 +76,32 @@ class WorldSimAppSmokeTest {
     }
 
     @Test
+    void theTopBarButtonsControlTheRunner() {
+        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[0]));
+        Object[] seen = new Object[3];
+        HeadlessHarness.run(app, 1280, 800, 3, listener -> {
+            app.hud().stage().getRoot().findActor("speed-X5").fire(new ChangeListener.ChangeEvent());
+            seen[0] = app.runner().speed();
+            seen[1] = app.runner().isPaused();
+            app.hud().stage().getRoot().findActor("pause").fire(new ChangeListener.ChangeEvent());
+            seen[2] = app.runner().isPaused();
+        });
+        assertThat(seen[0]).isEqualTo(Speed.X5);
+        assertThat(seen[1]).isEqualTo(false);
+        assertThat(seen[2]).isEqualTo(true);
+    }
+
+    @Test
+    void reloadingTheStyleKeepsTheWindowWorking() {
+        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[0]));
+        HeadlessHarness.run(app, 1280, 800, 4, listener -> {
+            app.inputHandler().keyDown(Input.Keys.F5);
+            app.inputHandler().keyDown(Input.Keys.NUM_2);
+        });
+        assertThat(app.mode()).isEqualTo(MapMode.PROVINCE);
+    }
+
+    @Test
     void theHarnessReportsAnExceptionThrownWhileRendering() {
         ApplicationAdapter broken = new ApplicationAdapter() {
             @Override
@@ -84,5 +112,17 @@ class WorldSimAppSmokeTest {
         assertThatThrownBy(() -> HeadlessHarness.run(broken, 3))
                 .isInstanceOf(AssertionError.class)
                 .hasMessageContaining("boom");
+    }
+
+    @Test
+    void theHappinessMapIsRecolouredAsDaysPass() {
+        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[0]));
+        HeadlessHarness.run(app, 1280, 800, 90, listener -> {
+            app.inputHandler().keyDown(Input.Keys.NUM_4);
+            app.runner().setSpeed(Speed.MAX);
+            app.runner().setPaused(false);
+        });
+        assertThat(app.mode()).isEqualTo(MapMode.HAPPINESS);
+        assertThat(app.coloredDay()).isGreaterThan(0);
     }
 }

@@ -2,16 +2,22 @@ package worldsim.game;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.ScreenUtils;
 import java.io.IOException;
 import worldsim.sim.Simulation;
 import worldsim.sim.SimulationRunner;
+import worldsim.sim.Snapshot;
+import worldsim.sim.Speed;
 import worldsim.world.World;
 import worldsim.world.gen.WorldGenerator;
 
 /** The viewer application: generates the world, runs the simulation and draws the map. */
 public final class WorldSimApp extends ApplicationAdapter {
+
+    /** While the happiness map shows, its colours are recomputed at most this often (in seconds) as days pass. */
+    static final float COLOR_REFRESH_SECONDS = 0.25f;
 
     private final LaunchOptions options;
     private Style style;
@@ -22,8 +28,11 @@ public final class WorldSimApp extends ApplicationAdapter {
     private OrthographicCamera camera;
     private MapMesh mapMesh;
     private OverlayRenderer overlay;
+    private Hud hud;
     private int selectedProvince = -1;
     private MapMode mode = MapMode.TERRAIN;
+    private long coloredDay;
+    private float secondsSinceColors;
     private MapInputHandler input;
 
     public WorldSimApp(LaunchOptions options) {
@@ -69,6 +78,9 @@ public final class WorldSimApp extends ApplicationAdapter {
                 style = loadStyle();
                 overlay.setStyle(style);
                 refreshColors();
+                hud.dispose();
+                hud = newHud();
+                Gdx.input.setInputProcessor(new InputMultiplexer(hud.stage(), input));
             }
 
             @Override
@@ -76,7 +88,25 @@ public final class WorldSimApp extends ApplicationAdapter {
                 selectedProvince = -1;
             }
         });
-        Gdx.input.setInputProcessor(input);
+        hud = newHud();
+        Gdx.input.setInputProcessor(new InputMultiplexer(hud.stage(), input));
+    }
+
+    private Hud newHud() {
+        Hud created = new Hud(style, new Hud.Actions() {
+            @Override
+            public void togglePause() {
+                runner.setPaused(!runner.isPaused());
+            }
+
+            @Override
+            public void setSpeed(Speed speed) {
+                runner.setSpeed(speed);
+                runner.setPaused(false);
+            }
+        });
+        created.resize(cameraModel.viewWidth(), cameraModel.viewHeight());
+        return created;
     }
 
     private Style loadStyle() {
@@ -91,13 +121,25 @@ public final class WorldSimApp extends ApplicationAdapter {
     }
 
     private void refreshColors() {
-        mapMesh.setColors(TileColorizer.colors(world, mode, runner.snapshot(), style));
+        Snapshot snapshot = runner.snapshot();
+        mapMesh.setColors(TileColorizer.colors(world, mode, snapshot, style));
+        coloredDay = snapshot.day();
+        secondsSinceColors = 0;
+    }
+
+    /** The happiness map depends on the simulation, so it is recomputed as days pass (not every frame: it touches every tile). */
+    private void keepHappinessMapCurrent(Snapshot snapshot, float delta) {
+        secondsSinceColors += delta;
+        if (mode == MapMode.HAPPINESS && snapshot.day() != coloredDay && secondsSinceColors >= COLOR_REFRESH_SECONDS) {
+            refreshColors();
+        }
     }
 
     @Override
     public void resize(int width, int height) {
         if (width > 0 && height > 0) {
             cameraModel.resize(width, height);
+            hud.resize(width, height);
         }
     }
 
@@ -112,6 +154,10 @@ public final class WorldSimApp extends ApplicationAdapter {
         camera.update();
         mapMesh.render(camera.combined);
         overlay.draw(camera, cameraModel, runner.snapshot(), selectedProvince);
+        Snapshot snapshot = runner.snapshot();
+        keepHappinessMapCurrent(snapshot, Gdx.graphics.getDeltaTime());
+        hud.update(snapshot, runner.isPaused(), runner.speed());
+        hud.draw(Gdx.graphics.getDeltaTime());
     }
 
     @Override
@@ -119,6 +165,7 @@ public final class WorldSimApp extends ApplicationAdapter {
         runner.stop();
         mapMesh.dispose();
         overlay.dispose();
+        hud.dispose();
     }
 
     /** The input handler, for tests. */
@@ -132,6 +179,10 @@ public final class WorldSimApp extends ApplicationAdapter {
 
     MapMode mode() {
         return mode;
+    }
+
+    long coloredDay() {
+        return coloredDay;
     }
 
     SimulationRunner runner() {
@@ -148,5 +199,9 @@ public final class WorldSimApp extends ApplicationAdapter {
 
     int selectedProvince() {
         return selectedProvince;
+    }
+
+    Hud hud() {
+        return hud;
     }
 }
