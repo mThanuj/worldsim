@@ -1,0 +1,26 @@
+game/src/main/java/worldsim/game/Hud.java
+  h_2d5efb96d9194b 1-117
+game/src/main/java/worldsim/game/HudText.java
+  h_2d5efb96d9194b 1-28
+game/src/main/java/worldsim/game/UiSkin.java
+  h_2d5efb96d9194b 1-53
+game/src/main/java/worldsim/game/WorldSimApp.java
+  h_2d5efb96d9194b 5,11-12,19-21,31,34-35,81-83,91-109,124-135,142,157-160,168,184-187,203-206
+game/src/test/java/worldsim/game/HudTest.java
+  h_2d5efb96d9194b 1-85
+game/src/test/java/worldsim/game/HudTextTest.java
+  h_2d5efb96d9194b 1-48
+game/src/test/java/worldsim/game/WorldSimAppSmokeTest.java
+  h_2d5efb96d9194b 8,10,78-103,116-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "d0209225f4df7ddc28e0b77141694edbf1f0730b",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
