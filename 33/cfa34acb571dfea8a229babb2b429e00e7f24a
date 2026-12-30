@@ -1,0 +1,22 @@
+core/src/main/java/worldsim/sim/SimInvariants.java
+  h_2d5efb96d9194b 1-107
+core/src/main/java/worldsim/sim/Simulation.java
+  h_2d5efb96d9194b 1-151
+core/src/test/java/worldsim/sim/SimInvariantsTest.java
+  h_2d5efb96d9194b 1-56
+core/src/test/java/worldsim/sim/SimulationTest.java
+  h_2d5efb96d9194b 1-136
+core/src/test/java/worldsim/sim/TestWorlds.java
+  h_2d5efb96d9194b 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "33cfa34acb571dfea8a229babb2b429e00e7f24a",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
