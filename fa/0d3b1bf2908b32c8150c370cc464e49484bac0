@@ -1,0 +1,16 @@
+core/src/main/java/worldsim/sim/FoundingPopulation.java
+  h_2d5efb96d9194b 1-74
+core/src/test/java/worldsim/sim/FoundingPopulationTest.java
+  h_2d5efb96d9194b 1-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "fa0d3b1bf2908b32c8150c370cc464e49484bac0",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
