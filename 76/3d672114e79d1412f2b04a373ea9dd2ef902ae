@@ -1,0 +1,24 @@
+game/src/main/java/worldsim/game/Hud.java
+  h_2d5efb96d9194b 16-19,27-28,32,41-44,83-106,110,113-115,134-139,147-154
+game/src/main/java/worldsim/game/ProvincePanelModel.java
+  h_2d5efb96d9194b 1-76
+game/src/main/java/worldsim/game/WorldSimApp.java
+  h_2d5efb96d9194b 107-112,165-167
+game/src/test/java/worldsim/game/HudTest.java
+  h_2d5efb96d9194b 42-44,47,52,57-88,111-115,120,124
+game/src/test/java/worldsim/game/ProvincePanelModelTest.java
+  h_2d5efb96d9194b 1-76
+game/src/test/java/worldsim/game/WorldSimAppSmokeTest.java
+  h_2d5efb96d9194b 8,10,67-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "763d672114e79d1412f2b04a373ea9dd2ef902ae",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
