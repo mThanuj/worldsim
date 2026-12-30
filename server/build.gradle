@@ -1,0 +1,10 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'The game server: owns the simulation, the player slots and the clock. Runs in the game app or on its own.'
+
+dependencies {
+    api project(':core')
+    api project(':net')
+}

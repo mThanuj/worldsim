@@ -1,3 +1,3 @@
 rootProject.name = 'worldsim'
 
-include 'core', 'tools', 'net', 'game', 'desktop'
+include 'core', 'tools', 'net', 'server', 'game', 'desktop'
