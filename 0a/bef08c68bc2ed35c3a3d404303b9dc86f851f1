@@ -1,0 +1,16 @@
+core/src/main/java/worldsim/sim/ForagingSystem.java
+  h_2d5efb96d9194b 1-42
+core/src/test/java/worldsim/sim/ForagingSystemTest.java
+  h_2d5efb96d9194b 1-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "0abef08c68bc2ed35c3a3d404303b9dc86f851f1",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
