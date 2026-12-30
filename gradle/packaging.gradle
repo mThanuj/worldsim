@@ -1,0 +1,166 @@
+// Self-contained downloads: the server (and, in the next task, the game) together with a trimmed
+// Java runtime, so that nobody needs Java installed.
+//
+// jlink and jpackage cannot cross-compile, so run these on the operating system you are packaging
+// for (the release workflow does that on macOS, Windows and Linux):
+//
+//   gradlew packageServer           -> build/package/worldsim-server-<version>-<os>-<arch>.zip
+//   gradlew smokeTestServerPackage  -> unzips that file, starts its server and connects to it
+//
+// Gradle must run on a full JDK 21 or newer (jdeps and jlink come from it). No Gradle plugins are used.
+
+apply plugin: 'base'
+
+def hostOs = System.getProperty('os.name').toLowerCase()
+def operatingSystem = hostOs.contains('mac') ? 'macos' : hostOs.contains('win') ? 'windows' : 'linux'
+def hostCpu = System.getProperty('os.arch').toLowerCase()
+def cpu = hostCpu in ['aarch64', 'arm64'] ? 'arm64' : hostCpu in ['amd64', 'x86_64', 'x64'] ? 'x64' : hostCpu
+def platform = "${operatingSystem}-${cpu}"
+def isWindows = operatingSystem == 'windows'
+
+def packageRoot = layout.buildDirectory.dir('package')
+def workRoot = layout.buildDirectory.dir('package/work')
+
+// A tool of the JDK that runs Gradle.
+def jdkTool = { String name ->
+    def tool = new File(System.getProperty('java.home'), "bin/${name}${isWindows ? '.exe' : ''}")
+    if (!tool.exists()) {
+        throw new GradleException("${name} not found in ${System.getProperty('java.home')}: run Gradle with a full JDK 21 (not a JRE)")
+    }
+    return tool.absolutePath
+}
+
+// Runs a command, returns what it printed (errors included) and fails with that text if it fails.
+def run = { List<String> command ->
+    def process = new ProcessBuilder(command).redirectErrorStream(true).start()
+    def output = process.inputStream.text
+    def code = process.waitFor()
+    if (code != 0) {
+        throw new GradleException("${command[0]} failed with exit code ${code}:\n${output}")
+    }
+    return output
+}
+
+def unzip = { File zip, File destination ->
+    destination.deleteDir()
+    destination.mkdirs()
+    if (operatingSystem == 'macos') {
+        run(['ditto', '-x', '-k', zip.absolutePath, destination.absolutePath])
+    } else if (isWindows) {
+        run(['tar', '-xf', zip.absolutePath, '-C', destination.absolutePath])
+    } else {
+        run(['unzip', '-q', zip.absolutePath, '-d', destination.absolutePath])
+    }
+}
+
+// A trimmed Java runtime holding just the modules that the jars in libDir need (found with jdeps).
+// Returns the module list.
+def buildRuntime = { File libDir, File output ->
+    def jars = libDir.listFiles({ File f -> f.name.endsWith('.jar') } as FileFilter).sort { it.name }*.absolutePath
+    if (jars.isEmpty()) {
+        throw new GradleException("no jars in ${libDir}")
+    }
+    def printed = run([jdkTool('jdeps'), '--multi-release', '21', '--ignore-missing-deps', '--print-module-deps'] + jars)
+    def modules = printed.readLines().findAll { !it.isBlank() }.last().trim()
+    output.deleteDir()
+    run([jdkTool('jlink'), '--add-modules', modules, '--strip-debug', '--no-man-pages', '--no-header-files',
+         '--compress=zip-6', '--output', output.absolutePath])
+    // jlink copies some files read-only; a later copy over them (after any change) would fail.
+    output.eachFileRecurse { it.setWritable(true, true) }
+    return modules
+}
+
+tasks.register('printGameVersion') {
+    group = 'help'
+    description = 'Prints gameVersion from gradle.properties (the release workflow compares it with the tag).'
+    doLast {
+        println gameVersion
+    }
+}
+
+// ---- The server -------------------------------------------------------------------------------
+
+def serverBaseName = "worldsim-server-${gameVersion}-${platform}"
+def serverLib = project(':server').layout.buildDirectory.dir('install/server/lib')
+
+def serverRuntime = tasks.register('serverRuntime') {
+    group = 'distribution'
+    description = 'Builds the trimmed Java runtime for the server.'
+    dependsOn ':server:installDist'
+    inputs.dir(serverLib)
+    def output = workRoot.map { it.dir('server-runtime') }
+    outputs.dir(output)
+    doLast {
+        def modules = buildRuntime(serverLib.get().asFile, output.get().asFile)
+        logger.lifecycle("server runtime modules: ${modules}")
+    }
+}
+
+def assembleServer = tasks.register('assembleServer', Sync) {
+    group = 'distribution'
+    description = 'Lays out the server folder: jars, runtime and start scripts.'
+    dependsOn ':server:installDist', serverRuntime
+    into workRoot.map { it.dir("server/${serverBaseName}") }
+    from(serverLib) { into 'lib' }
+    from(serverRuntime) { into 'runtime' }
+    from('packaging/server') {
+        include 'start-server.*'
+        filePermissions { unix('rwxr-xr-x') }
+    }
+    from('packaging/server') { exclude 'start-server.*' }
+}
+
+tasks.register('packageServer', Zip) {
+    group = 'distribution'
+    description = 'The server with its own Java runtime, zipped: build/package/worldsim-server-<version>-<os>-<arch>.zip.'
+    dependsOn assembleServer
+    archiveFileName = "${serverBaseName}.zip"
+    destinationDirectory = packageRoot
+    from(workRoot.map { it.dir('server') })
+}
+
+tasks.register('smokeTestServerPackage') {
+    group = 'verification'
+    description = 'Unzips the packaged server, starts it on a free port, and connects to it.'
+    dependsOn 'packageServer'
+    doLast {
+        def folder = workRoot.get().dir('smoke-server').asFile
+        unzip(packageRoot.get().file("${serverBaseName}.zip").asFile, folder)
+        def script = new File(folder, "${serverBaseName}/start-server.${isWindows ? 'bat' : 'sh'}").absolutePath
+        def command = (isWindows ? ['cmd', '/c', script] : [script]) + ['--port', '0', '--speed', '5']
+        def process = new ProcessBuilder(command).redirectErrorStream(true).start()
+        def lines = java.util.Collections.synchronizedList([])
+        Thread.start { process.inputStream.eachLine { lines << it } }
+        try {
+            def port = null
+            def deadline = System.nanoTime() + 90_000_000_000L
+            while (port == null && process.isAlive() && System.nanoTime() < deadline) {
+                for (String line : new ArrayList<String>(lines)) {
+                    def found = (line =~ /listening on port (\d+)/)
+                    if (found) {
+                        port = found[0][1] as int
+                    }
+                }
+                if (port == null) {
+                    sleep(200)
+                }
+            }
+            def seen = new ArrayList<String>(lines).join('\n')
+            if (port == null) {
+                throw new GradleException("the packaged server did not report a port:\n${seen}")
+            }
+            def banner = lines[0]
+            if (!(banner ==~ /WorldSim ${java.util.regex.Pattern.quote(gameVersion)} \(protocol \d+\)/)) {
+                throw new GradleException("the packaged server's first line is '${banner}', expected the version ${gameVersion}")
+            }
+            new Socket('127.0.0.1', port).withCloseable { }
+            logger.lifecycle("packaged server OK: ${banner}; accepted a connection on port ${port}")
+        } finally {
+            process.descendants().forEach { it.destroy() }
+            process.destroy()
+            if (!process.waitFor(10, java.util.concurrent.TimeUnit.SECONDS)) {
+                process.destroyForcibly()
+            }
+        }
+    }
+}

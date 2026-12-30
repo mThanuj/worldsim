@@ -26,3 +26,6 @@ subprojects {
         }
     }
 }
+
+// Self-contained downloads (server and game) with their own Java runtime.
+apply from: "$rootDir/gradle/packaging.gradle"
