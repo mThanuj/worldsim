@@ -1,0 +1,16 @@
+core/src/main/java/worldsim/people/HappinessModel.java
+  h_2d5efb96d9194b 1-65
+core/src/test/java/worldsim/people/HappinessModelTest.java
+  h_2d5efb96d9194b 1-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "ad1564fa06d0a8a7e33c0131a3b2a9354e4e91b2",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
