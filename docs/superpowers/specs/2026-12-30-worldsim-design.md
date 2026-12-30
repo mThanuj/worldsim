@@ -3,7 +3,8 @@
 - **Date:** 2026-12-30
 - **Status:** Approved design (brainstorm 2026-12-30). Numbers marked *default* are starting
   values to be tuned during balancing, not fixed requirements.
-- **Amendments:** `2026-12-30-worldsim-tile-model-v2.md` (richer tiles, rivers, lakes, seas; milestone M2.5).
+- **Amendments:** `2026-12-30-worldsim-tile-model-v2.md` (richer tiles, rivers, lakes, seas; milestone M2.5);
+  `2026-12-30-worldsim-viewer.md` (first window and hot reload; milestone M2.1).
 - **Scope:** Whole-game design. Each roadmap milestone (section 15) gets its own implementation
   plan that must conform to this spec.
 
@@ -47,8 +48,8 @@ conquest, prosperity or outlasting every rival.
 |---|---|---|
 | `core` | The entire simulation. Pure Java 21. **No libGDX dependency.** | Jackson (data files) only |
 | `tools` | Headless runner: `--seed <n> --years <n>`, prints yearly stats, ASCII map dump | `core` |
-| `game` | libGDX screens, map renderer, scene2d.ui panels, input | `core`, libGDX |
-| `desktop` | LWJGL3 launcher (macOS and Windows) | `game` |
+| `game` | libGDX screens, map renderer, scene2d.ui panels, input (created in M2.1) | `core`, libGDX |
+| `desktop` | LWJGL3 launcher (macOS and Windows) and the dev launcher (created in M2.1) | `game` |
 
 Core packages (base package `worldsim`):
 
@@ -468,6 +469,9 @@ over the reign, and provinces held.
 
 ## 12. UI (libGDX + scene2d.ui)
 
+M2.1 delivers the first window (map, camps, time controls, province panel, hot reload); its scope is
+in `2026-12-30-worldsim-viewer.md`. The list below is the full UI target.
+
 - **Map:** hex map with zoom and pan; buildings drawn on tiles; armies drawn on provinces.
 - **Map modes:** terrain, resources, political, happiness, unrest, stockpile/prices, armies.
 - **Top bar:** date, speed controls, treasury or stockpile summary, population, nation happiness.
@@ -518,8 +522,9 @@ Each milestone ends with something runnable and gets its own implementation plan
 | M1 | Gradle skeleton + world generation (terrain, tile resources, provinces, adjacency, start placement) + headless runner | ASCII map dump + resource and province stats from a seed |
 | M2 | Humans, households, needs, happiness, lifecycle; founding group in a communal camp (foraging and hand-gathering only) | Headless population curve of a 50-person camp |
 | M2.5 | World model v2: per-tile attributes, 17 terrain types, rivers, lakes, seas; M2 calibration re-run | ASCII map with rivers, lakes and seas; per-type and water statistics; re-run population sweep |
+| M2.1 | Viewer: libGDX window with the hex map, founding camps running live, time controls, province panel, and hot reload (auto-restart that keeps your place) | Watch the world and camps grow in a window; save a file and see the change |
 | M3 | Goods, recipes, buildings, construction queue, labor priorities, rations, tool wear, storage and spoilage, self-built housing, resource regrowth | Headless: settlement grows from 50 people over 20 years without collapsing |
-| M4 | libGDX: hex map with buildings, time controls, province panel, construction orders, human inspector | First playable: build your settlement live |
+| M4 | Orders, construction and the remaining panels in the window (buildings on the map, human inspector) | First playable: build your settlement live |
 | M5 | Outposts, wanderers, neutral villages + builder AI for rivals | The world fills up; rivals grow |
 | M6 | Government tiers + progression laws → currency, market economy, taxes and budget, policy UI | Communal → market transition |
 | M7 | Unrest, movements, overthrow | You can be overthrown |
