@@ -1,0 +1,22 @@
+README.md
+  h_2d5efb96d9194b 10-11,30-39,42-44
+tools/build.gradle
+  h_2d5efb96d9194b 5,14-20
+tools/src/main/java/worldsim/tools/PopulationCurve.java
+  h_2d5efb96d9194b 1-59
+tools/src/main/java/worldsim/tools/SimMain.java
+  h_2d5efb96d9194b 1-75
+tools/src/test/java/worldsim/tools/SimMainTest.java
+  h_2d5efb96d9194b 1-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "a9b6a5dfb4c809510c01d02ac1ca312b7dba3714",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
