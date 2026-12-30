@@ -1,0 +1,20 @@
+core/src/main/java/worldsim/world/gen/RngStreams.java
+  h_2d5efb96d9194b 1-28
+core/src/main/java/worldsim/world/gen/WorldGenConfig.java
+  h_2d5efb96d9194b 1-46
+core/src/test/java/worldsim/world/gen/RngStreamsTest.java
+  h_2d5efb96d9194b 1-28
+core/src/test/java/worldsim/world/gen/WorldGenConfigTest.java
+  h_2d5efb96d9194b 1-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "cc3b40448681fe206a7d5f14a3ea7492620f55fe",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
