@@ -1,0 +1,16 @@
+docs/superpowers/specs/2026-12-30-worldsim-design.md
+  h_2d5efb96d9194b 6,58,127-136,142-143,520,532
+docs/superpowers/specs/2026-12-30-worldsim-tile-model-v2.md
+  h_2d5efb96d9194b 1-178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "f6a4ad81497146121b7091fda06fd3a165abdef9",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
