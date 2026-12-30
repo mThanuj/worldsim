@@ -1,0 +1,24 @@
+core/src/main/java/worldsim/sim/Cadence.java
+  h_2d5efb96d9194b 1-23
+core/src/main/java/worldsim/sim/LifeStage.java
+  h_2d5efb96d9194b 1-37
+core/src/main/java/worldsim/sim/SimClock.java
+  h_2d5efb96d9194b 1-50
+core/src/test/java/worldsim/sim/CadenceTest.java
+  h_2d5efb96d9194b 1-47
+core/src/test/java/worldsim/sim/LifeStageTest.java
+  h_2d5efb96d9194b 1-43
+core/src/test/java/worldsim/sim/SimClockTest.java
+  h_2d5efb96d9194b 1-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "83f87aced4dedbb8e3e37f3b3f4a4e8448e1074e",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
