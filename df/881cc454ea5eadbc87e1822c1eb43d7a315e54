@@ -1,0 +1,40 @@
+desktop/src/main/java/worldsim/desktop/Main.java
+  h_2d5efb96d9194b 6,33-52
+game/src/main/java/worldsim/game/Hud.java
+  h_2d5efb96d9194b 39-41,57-65,92,125,170-189
+game/src/main/java/worldsim/game/LaunchOptions.java
+  h_2d5efb96d9194b 4-6,12-23,25-44,47,52-64,74-80,89-109,113-125,142-181
+game/src/main/java/worldsim/game/LocalAddresses.java
+  h_2d5efb96d9194b 1-37
+game/src/main/java/worldsim/game/Session.java
+  h_2d5efb96d9194b 4,8-9,27-28,31-32,34,37-38,56,63-94,99-108
+game/src/main/java/worldsim/game/SessionException.java
+  h_2d5efb96d9194b 1-11
+game/src/main/java/worldsim/game/SessionText.java
+  h_2d5efb96d9194b 1-53
+game/src/main/java/worldsim/game/WorldSimApp.java
+  h_2d5efb96d9194b 11,61,113-131,140-142,168,174-176,234-241,280-283
+game/src/test/java/worldsim/game/HudTest.java
+  h_2d5efb96d9194b 126-163
+game/src/test/java/worldsim/game/LaunchOptionsTest.java
+  h_2d5efb96d9194b 51-112
+game/src/test/java/worldsim/game/LocalAddressesTest.java
+  h_2d5efb96d9194b 1-17
+game/src/test/java/worldsim/game/SessionTcpTest.java
+  h_2d5efb96d9194b 1-70
+game/src/test/java/worldsim/game/SessionTextTest.java
+  h_2d5efb96d9194b 1-42
+game/src/test/java/worldsim/game/WorldSimAppTcpTest.java
+  h_2d5efb96d9194b 1-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "df881cc454ea5eadbc87e1822c1eb43d7a315e54",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
