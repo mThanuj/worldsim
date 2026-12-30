@@ -7,9 +7,11 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Runs the game as a child process and restarts it, resuming where it was, whenever the compiled
- * classes change. Pair it with {@code gradlew -t :desktop:classes}, which recompiles on every save
- * (see {@code scripts/dev.sh}). It watches by polling a fingerprint of the class directories.
+ * Runs the game as a child process and restarts it whenever something changes. Compiled classes
+ * changing restarts it with {@code --resume}, so it lands where it was. The settings file changing
+ * restarts it on a fresh world with the new settings. Closing the window does not end the loop: the
+ * next change reopens it. Pair it with {@code gradlew -t :desktop:classes}, which recompiles on
+ * every save (see {@code scripts/dev.sh}). It watches by polling fingerprints.
  */
 public final class DevLauncher {
 
@@ -21,6 +23,7 @@ public final class DevLauncher {
      * @param mainClass    the game's main class
      * @param gameArgs     arguments passed to the game on every start
      * @param jvmArgs      JVM options for the game process
+     * @param settingsFile a {@link DevSettings} file read on every start and watched, or null for none
      * @param pollMillis   how often the fingerprint is checked
      * @param quietMillis  how long the fingerprint must stay unchanged before restarting
      */
@@ -30,6 +33,7 @@ public final class DevLauncher {
             String mainClass,
             List<String> gameArgs,
             List<String> jvmArgs,
+            Path settingsFile,
             long pollMillis,
             long quietMillis) {
 
@@ -46,6 +50,7 @@ public final class DevLauncher {
     private final Config config;
     private volatile boolean stopped;
     private Process child;
+    private List<String> settingsArgs;
 
     public DevLauncher(Config config) {
         this.config = config;
@@ -56,6 +61,7 @@ public final class DevLauncher {
                 Usage: DevLauncher --watch <dirs> --classpath <cp> [options] [-- game options]
                   --watch <dirs>     directories to watch, separated by the path separator
                   --classpath <cp>   classpath of the game process
+                  --settings <file>  settings file, read on every start; saving it restarts on a fresh world
                   --main <class>     game main class (default worldsim.desktop.Main)
                   --poll <ms>        how often to check for changes (default 400)
                   --quiet <ms>       how long files must stay unchanged before restarting (default 500)
@@ -67,6 +73,7 @@ public final class DevLauncher {
         List<Path> watch = new ArrayList<>();
         String classpath = null;
         String mainClass = "worldsim.desktop.Main";
+        Path settingsFile = null;
         long poll = 400;
         long quiet = 500;
         List<String> gameArgs = new ArrayList<>();
@@ -82,6 +89,7 @@ public final class DevLauncher {
                 }
                 case "--classpath" -> classpath = valueAfter(args, ++i, option);
                 case "--main" -> mainClass = valueAfter(args, ++i, option);
+                case "--settings" -> settingsFile = Path.of(valueAfter(args, ++i, option));
                 case "--poll" -> poll = parseMillis(option, valueAfter(args, ++i, option));
                 case "--quiet" -> quiet = parseMillis(option, valueAfter(args, ++i, option));
                 case "--" -> {
@@ -99,7 +107,7 @@ public final class DevLauncher {
         if (classpath == null || classpath.isBlank()) {
             throw new IllegalArgumentException("--classpath is required");
         }
-        return new Config(watch, classpath, mainClass, gameArgs, defaultJvmArgs(), poll, quiet);
+        return new Config(watch, classpath, mainClass, gameArgs, defaultJvmArgs(), settingsFile, poll, quiet);
     }
 
     private static List<String> defaultJvmArgs() {
@@ -125,14 +133,18 @@ public final class DevLauncher {
         }
     }
 
-    /** The command that starts the game; {@code resume} adds {@code --resume} unless it is already there. */
-    List<String> command(boolean resume) {
+    /**
+     * The command that starts the game: the settings' arguments, then the fixed ones (so a fixed
+     * argument wins over a setting); {@code resume} adds {@code --resume} unless it is already there.
+     */
+    List<String> command(List<String> settings, boolean resume) {
         List<String> command = new ArrayList<>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
         command.addAll(config.jvmArgs());
         command.add("-cp");
         command.add(config.classpath());
         command.add(config.mainClass());
+        command.addAll(settings);
         command.addAll(config.gameArgs());
         if (resume && !config.gameArgs().contains(RESUME)) {
             command.add(RESUME);
@@ -140,28 +152,67 @@ public final class DevLauncher {
         return command;
     }
 
-    /** Runs until the game is closed by the user or {@link #stop()} is called. */
+    /** Runs until {@link #stop()} is called (or the process is interrupted). Closing the window does not end it. */
     public void run() throws InterruptedException, IOException {
-        ChangeDebouncer debouncer = new ChangeDebouncer(config.quietMillis(), DirectorySignature.of(config.watch()));
-        start(false);
+        List<Path> settingsWatch = config.settingsFile() == null ? List.of() : List.of(config.settingsFile());
+        ChangeDebouncer classes = new ChangeDebouncer(config.quietMillis(), DirectorySignature.of(config.watch()));
+        ChangeDebouncer settings = new ChangeDebouncer(config.quietMillis(), DirectorySignature.of(settingsWatch));
+        settingsArgs = readSettings();
+        if (settingsArgs != null) {
+            start(false);
+        } else {
+            System.out.println("[dev] not starting until the settings file is fixed");
+        }
         while (!stopped) {
             Thread.sleep(config.pollMillis());
             if (child != null && !child.isAlive()) {
                 int code = child.exitValue();
                 child = null;
-                if (code == 0) {
-                    System.out.println("[dev] the window was closed; stopping");
-                    return;
-                }
-                System.out.println("[dev] the game exited with code " + code + "; waiting for a change");
+                System.out.println(code == 0
+                        ? "[dev] the window was closed; save a change to reopen it (Ctrl-C stops)"
+                        : "[dev] the game exited with code " + code + "; waiting for a change");
             }
-            if (debouncer.shouldRestart(DirectorySignature.of(config.watch()), System.currentTimeMillis())) {
-                System.out.println("[dev] change detected; restarting");
-                stopChild();
-                start(true);
+            long now = System.currentTimeMillis();
+            boolean settingsChanged = settings.shouldRestart(DirectorySignature.of(settingsWatch), now);
+            boolean classesChanged = classes.shouldRestart(DirectorySignature.of(config.watch()), now);
+            if (settingsChanged) {
+                List<String> loaded = readSettings();
+                if (loaded == null) {
+                    System.out.println("[dev] keeping the current window; fix the settings file and save again");
+                } else {
+                    settingsArgs = loaded;
+                    System.out.println("[dev] settings changed; starting a fresh world");
+                    stopChild();
+                    start(false);
+                }
+            } else if (classesChanged) {
+                List<String> loaded = readSettings();
+                if (loaded != null) {
+                    settingsArgs = loaded;
+                }
+                if (settingsArgs == null) {
+                    System.out.println("[dev] change detected, but the settings file is unusable; not starting");
+                } else {
+                    System.out.println("[dev] change detected; restarting");
+                    stopChild();
+                    start(true);
+                }
             }
         }
         stopChild();
+    }
+
+    /** The settings' game arguments, or null (after printing why) if the file cannot be used. */
+    private List<String> readSettings() {
+        if (config.settingsFile() == null) {
+            return List.of();
+        }
+        try {
+            return DevSettings.load(config.settingsFile()).gameArgs();
+        } catch (IllegalArgumentException e) {
+            System.out.println("[dev] " + config.settingsFile().getFileName() + ": " + e.getMessage());
+            return null;
+        }
     }
 
     /** Asks {@link #run()} to finish; the game process is stopped. */
@@ -170,7 +221,7 @@ public final class DevLauncher {
     }
 
     private void start(boolean resume) throws IOException {
-        List<String> command = command(resume);
+        List<String> command = command(settingsArgs, resume);
         System.out.println("[dev] starting: " + String.join(" ", command));
         child = new ProcessBuilder(command).inheritIO().start();
     }

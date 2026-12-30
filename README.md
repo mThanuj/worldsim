@@ -35,14 +35,22 @@ Options: `--seed`, `--resume`, `--state`, `--style`, `--help`.
 ## Hot reload
 
 ```
-scripts/dev.sh --seed 42
+scripts/dev.sh
 ```
 
-Recompiles on every save (`gradlew -t :desktop:classes`) and relaunches the window when the
-compiled classes change. The relaunch passes `--resume`: the world is rebuilt from the same seed,
-the simulation is re-run to the saved day, and the camera, speed, map mode and selected province
-come back as they were. Closing the window stops the loop. Style-only changes do not need a
-restart: edit `style.properties` and press `F5`.
+Start it once and leave it running; `Ctrl-C` stops it. It recompiles on every save
+(`gradlew -t :desktop:classes`) and relaunches the window when something changes:
+
+- **Save a source file:** the window reopens where you were. The relaunch passes `--resume`: the
+  world is rebuilt from the same seed, the simulation is re-run to the saved day, and the camera,
+  speed, map mode and selected province come back as they were.
+- **Save `scripts/dev.properties`:** the window reopens on a fresh world with the new settings (a
+  `seed` for now). A bad value prints an error and leaves the current window alone.
+- **Close the window:** the loop keeps running and reopens it on your next save.
+- **Style only:** edit `game/src/main/resources/style.properties` and press `F5` in the window; no
+  restart needed.
+
+Arguments to `dev.sh` go to the game and win over the settings file, e.g. `scripts/dev.sh --seed 7`.
 
 ## Generate a world
 

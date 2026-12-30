@@ -25,9 +25,45 @@ class DevLauncherTest {
     }
 
     private static DevLauncher.Config config(Path watch, Path fakeDir, String... gameArgs) {
+        return config(watch, fakeDir, null, List.of(), gameArgs);
+    }
+
+    private static DevLauncher.Config config(
+            Path watch, Path fakeDir, Path settingsFile, List<String> extraJvmArgs, String... gameArgs) {
+        List<String> jvmArgs = new java.util.ArrayList<>(List.of("-Dfake.dir=" + fakeDir));
+        jvmArgs.addAll(extraJvmArgs);
         return new DevLauncher.Config(
-                List.of(watch), fakeGameClasspath(), FakeGame.class.getName(), List.of(gameArgs),
-                List.of("-Dfake.dir=" + fakeDir), 50, 150);
+                List.of(watch), fakeGameClasspath(), FakeGame.class.getName(), List.of(gameArgs), jvmArgs, settingsFile, 50, 150);
+    }
+
+    /** Runs the launcher on a thread; stop() and join() end it, and a failure inside it fails the test. */
+    private static final class Running {
+        private final DevLauncher launcher;
+        private final Thread thread;
+        private final AtomicReference<Throwable> failure = new AtomicReference<>();
+
+        Running(DevLauncher.Config config) {
+            launcher = new DevLauncher(config);
+            thread = new Thread(() -> {
+                try {
+                    launcher.run();
+                } catch (Exception | AssertionError e) {
+                    failure.set(e);
+                }
+            });
+            thread.start();
+        }
+
+        void finish() throws InterruptedException {
+            launcher.stop();
+            thread.join(15_000);
+            assertThat(failure.get()).isNull();
+            assertThat(thread.isAlive()).isFalse();
+        }
+    }
+
+    private static String record(Path records, int run) throws IOException {
+        return Files.readString(records.resolve("run-" + run + ".txt"));
     }
 
     private static void waitFor(BooleanSupplier condition) throws InterruptedException {
@@ -50,6 +86,15 @@ class DevLauncherTest {
         assertThat(config.pollMillis()).isEqualTo(100);
         assertThat(config.quietMillis()).isEqualTo(250);
         assertThat(config.gameArgs()).containsExactly("--seed", "3", "--state", "/s");
+        assertThat(config.settingsFile()).isNull();
+    }
+
+    @Test
+    void theSettingsFileOptionIsParsed() {
+        DevLauncher.Config config = DevLauncher.parse(new String[] {
+            "--watch", "/a", "--classpath", "/c", "--settings", "/scripts/dev.properties"});
+        assertThat(config.settingsFile()).isEqualTo(Path.of("/scripts/dev.properties"));
+        assertThat(DevLauncher.usage()).contains("--settings");
     }
 
     @Test
@@ -75,12 +120,18 @@ class DevLauncherTest {
     @Test
     void theGameCommandAddsResumeOnlyOnRestartsAndOnlyOnce(@TempDir Path dir) {
         DevLauncher fresh = new DevLauncher(config(dir, dir, "--seed", "3"));
-        List<String> first = fresh.command(false);
-        List<String> restart = fresh.command(true);
+        List<String> first = fresh.command(List.of(), false);
+        List<String> restart = fresh.command(List.of(), true);
         assertThat(first).contains("-cp", FakeGame.class.getName(), "--seed", "3").doesNotContain("--resume");
         assertThat(restart).endsWith("--seed", "3", "--resume");
         DevLauncher already = new DevLauncher(config(dir, dir, "--resume"));
-        assertThat(already.command(true).stream().filter("--resume"::equals).count()).isEqualTo(1);
+        assertThat(already.command(List.of(), true).stream().filter("--resume"::equals).count()).isEqualTo(1);
+    }
+
+    @Test
+    void settingsArgumentsComeBeforeTheFixedGameArguments(@TempDir Path dir) {
+        DevLauncher launcher = new DevLauncher(config(dir, dir, "--tag", "x"));
+        assertThat(launcher.command(List.of("--seed", "5"), true)).endsWith("--seed", "5", "--tag", "x", "--resume");
     }
 
     @Test
@@ -88,49 +139,105 @@ class DevLauncherTest {
         Path classes = Files.createDirectories(dir.resolve("classes"));
         Path records = Files.createDirectories(dir.resolve("records"));
         Files.writeString(classes.resolve("A.class"), "v1");
-        DevLauncher launcher = new DevLauncher(config(classes, records, "--seed", "9"));
-        AtomicReference<Throwable> failure = new AtomicReference<>();
-        Thread thread = new Thread(() -> {
-            try {
-                launcher.run();
-            } catch (Exception | AssertionError e) {
-                failure.set(e);
-            }
-        });
-        thread.start();
+        Running running = new Running(config(classes, records, "--seed", "9"));
         try {
             waitFor(() -> Files.exists(records.resolve("run-1.txt")));
-            assertThat(Files.readString(records.resolve("run-1.txt"))).isEqualTo("--seed 9");
+            assertThat(record(records, 1)).isEqualTo("--seed 9");
             Files.writeString(classes.resolve("A.class"), "version two");
             waitFor(() -> Files.exists(records.resolve("run-2.txt")));
-            assertThat(Files.readString(records.resolve("run-2.txt"))).isEqualTo("--seed 9 --resume");
+            assertThat(record(records, 2)).isEqualTo("--seed 9 --resume");
             Thread.sleep(500);
             assertThat(Files.exists(records.resolve("run-3.txt"))).isFalse();
         } finally {
-            launcher.stop();
-            thread.join(15_000);
+            running.finish();
         }
-        assertThat(failure.get()).isNull();
-        assertThat(thread.isAlive()).isFalse();
     }
 
     @Test
-    void closingTheWindowStopsTheLauncher(@TempDir Path dir) throws Exception {
+    void theSettingsFileIsReadOnEveryStartAndAChangeStartsAFreshWorld(@TempDir Path dir) throws Exception {
+        Path classes = Files.createDirectories(dir.resolve("classes"));
         Path records = Files.createDirectories(dir.resolve("records"));
-        DevLauncher.Config exiting = new DevLauncher.Config(
-                List.of(dir.resolve("classes")), fakeGameClasspath(), FakeGame.class.getName(), List.of(),
-                List.of("-Dfake.dir=" + records, "-Dfake.exit=true"), 50, 150);
-        DevLauncher launcher = new DevLauncher(exiting);
-        Thread thread = new Thread(() -> {
-            try {
-                launcher.run();
-            } catch (IOException | InterruptedException e) {
-                throw new IllegalStateException(e);
-            }
-        });
-        thread.start();
-        thread.join(15_000);
-        assertThat(thread.isAlive()).isFalse();
-        assertThat(Files.exists(records.resolve("run-1.txt"))).isTrue();
+        Path settings = dir.resolve("dev.properties");
+        Files.writeString(classes.resolve("A.class"), "v1");
+        Files.writeString(settings, "seed=5\n");
+        Running running = new Running(config(classes, records, settings, List.of(), "--tag", "x"));
+        try {
+            waitFor(() -> Files.exists(records.resolve("run-1.txt")));
+            assertThat(record(records, 1)).isEqualTo("--seed 5 --tag x");
+
+            Files.writeString(settings, "seed=8\n");
+            waitFor(() -> Files.exists(records.resolve("run-2.txt")));
+            assertThat(record(records, 2)).as("a settings change is a fresh start, not a resume").isEqualTo("--seed 8 --tag x");
+
+            Files.writeString(classes.resolve("A.class"), "version two");
+            waitFor(() -> Files.exists(records.resolve("run-3.txt")));
+            assertThat(record(records, 3)).as("a code change keeps the settings and resumes").isEqualTo("--seed 8 --tag x --resume");
+        } finally {
+            running.finish();
+        }
+    }
+
+    @Test
+    void aBadSettingsFileLeavesTheRunningGameAloneUntilItIsFixed(@TempDir Path dir) throws Exception {
+        Path classes = Files.createDirectories(dir.resolve("classes"));
+        Path records = Files.createDirectories(dir.resolve("records"));
+        Path settings = dir.resolve("dev.properties");
+        Files.writeString(classes.resolve("A.class"), "v1");
+        Files.writeString(settings, "seed=5\n");
+        Running running = new Running(config(classes, records, settings, List.of(), "--tag", "x"));
+        try {
+            waitFor(() -> Files.exists(records.resolve("run-1.txt")));
+
+            Files.writeString(settings, "seed=oops\n");
+            Thread.sleep(800);
+            assertThat(Files.exists(records.resolve("run-2.txt"))).as("a bad value must not restart the game").isFalse();
+
+            Files.writeString(classes.resolve("A.class"), "version two");
+            waitFor(() -> Files.exists(records.resolve("run-2.txt")));
+            assertThat(record(records, 2)).as("a code change still reloads, with the last good settings").isEqualTo("--seed 5 --tag x --resume");
+
+            Files.writeString(settings, "seed=11\n");
+            waitFor(() -> Files.exists(records.resolve("run-3.txt")));
+            assertThat(record(records, 3)).isEqualTo("--seed 11 --tag x");
+        } finally {
+            running.finish();
+        }
+    }
+
+    @Test
+    void startingWithABadSettingsFileWaitsForTheFix(@TempDir Path dir) throws Exception {
+        Path classes = Files.createDirectories(dir.resolve("classes"));
+        Path records = Files.createDirectories(dir.resolve("records"));
+        Path settings = dir.resolve("dev.properties");
+        Files.writeString(settings, "seed=oops\n");
+        Running running = new Running(config(classes, records, settings, List.of(), "--tag", "x"));
+        try {
+            Thread.sleep(800);
+            assertThat(Files.exists(records.resolve("run-1.txt"))).as("nothing starts with unusable settings").isFalse();
+            Files.writeString(settings, "seed=3\n");
+            waitFor(() -> Files.exists(records.resolve("run-1.txt")));
+            assertThat(record(records, 1)).isEqualTo("--seed 3 --tag x");
+        } finally {
+            running.finish();
+        }
+    }
+
+    @Test
+    void closingTheWindowKeepsTheLoopAliveAndTheNextChangeReopensIt(@TempDir Path dir) throws Exception {
+        Path classes = Files.createDirectories(dir.resolve("classes"));
+        Path records = Files.createDirectories(dir.resolve("records"));
+        Files.writeString(classes.resolve("A.class"), "v1");
+        Running running = new Running(config(classes, records, null, List.of("-Dfake.exit=true")));
+        try {
+            waitFor(() -> Files.exists(records.resolve("run-1.txt")));
+            Thread.sleep(600);
+            assertThat(running.thread.isAlive()).as("the launcher outlives the closed window").isTrue();
+            assertThat(Files.exists(records.resolve("run-2.txt"))).isFalse();
+            Files.writeString(classes.resolve("A.class"), "version two");
+            waitFor(() -> Files.exists(records.resolve("run-2.txt")));
+            assertThat(record(records, 2)).isEqualTo("--resume");
+        } finally {
+            running.finish();
+        }
     }
 }

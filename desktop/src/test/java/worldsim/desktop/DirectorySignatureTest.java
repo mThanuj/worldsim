@@ -55,4 +55,17 @@ class DirectorySignatureTest {
         Files.delete(file);
         assertThat(DirectorySignature.of(List.of(dir))).isNotEqualTo(before);
     }
+
+    @Test
+    void aSingleFileCanBeWatchedAndChangesWhenItIsRewritten(@TempDir Path dir) throws IOException {
+        Path file = dir.resolve("dev.properties");
+        Files.writeString(file, "seed=1\n");
+        Files.setLastModifiedTime(file, FileTime.fromMillis(1_000_000));
+        long before = DirectorySignature.of(List.of(file));
+        assertThat(DirectorySignature.of(List.of(file))).isEqualTo(before);
+        assertThat(before).isNotEqualTo(DirectorySignature.of(List.of(dir.resolve("missing.properties"))));
+        Files.writeString(file, "seed=2\n");
+        Files.setLastModifiedTime(file, FileTime.fromMillis(2_000_000));
+        assertThat(DirectorySignature.of(List.of(file))).isNotEqualTo(before);
+    }
 }
