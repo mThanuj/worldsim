@@ -1,0 +1,36 @@
+.gitignore
+  h_2d5efb96d9194b 1-16
+build.gradle
+  h_2d5efb96d9194b 1-28
+core/build.gradle
+  h_2d5efb96d9194b 1
+core/src/main/java/worldsim/world/HexCoord.java
+  h_2d5efb96d9194b 1-39
+core/src/main/java/worldsim/world/HexGrid.java
+  h_2d5efb96d9194b 1-93
+core/src/test/java/worldsim/world/HexCoordTest.java
+  h_2d5efb96d9194b 1-47
+core/src/test/java/worldsim/world/HexGridTest.java
+  h_2d5efb96d9194b 1-53
+gradle/wrapper/gradle-wrapper.properties
+  h_2d5efb96d9194b 1-8
+gradlew
+  h_2d5efb96d9194b 1-252
+gradlew.bat
+  h_2d5efb96d9194b 1-94
+settings.gradle
+  h_2d5efb96d9194b 1-4
+tools/build.gradle
+  h_2d5efb96d9194b 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "abe59262a2e265b8e7c1647d057e40df808f19a1",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
