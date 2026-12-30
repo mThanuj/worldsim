@@ -52,6 +52,9 @@ Start it once and leave it running; `Ctrl-C` stops it. It recompiles on every sa
 
 Arguments to `dev.sh` go to the game and win over the settings file, e.g. `scripts/dev.sh --seed 7`.
 
+Everything it prints (compiler output, the `[dev]` lines and the game's own output) also goes to
+`build/dev/dev.log`; the run before is kept as `build/dev/dev.previous.log`.
+
 ## Generate a world
 
 ```

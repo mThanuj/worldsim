@@ -3,11 +3,21 @@
 #   - Save a source file: it recompiles and the window reopens where you were.
 #   - Save scripts/dev.properties (the seed): the window reopens on a fresh world.
 #   - Close the window: the loop keeps running and reopens it on your next save.
+#   - Everything it prints is also written to build/dev/dev.log (the run before is dev.previous.log).
 # Optional arguments go to the game and override the settings file, e.g.: scripts/dev.sh --seed 7
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GRADLE="$ROOT/gradlew"
+
+# Everything below (compiler output, the launcher's [dev] lines and the game's own output) goes to the
+# screen and to build/dev/dev.log. The previous run's log is kept as dev.previous.log. The logger
+# ignores Ctrl-C so the last lines are written before it ends.
+LOG="$ROOT/build/dev/dev.log"
+mkdir -p "$ROOT/build/dev"
+if [ -f "$LOG" ]; then mv -f "$LOG" "$ROOT/build/dev/dev.previous.log"; fi
+exec > >(trap '' INT; exec tee -a "$LOG") 2>&1
+echo "[dev] started $(date '+%Y-%m-%d %H:%M:%S'); logging to $LOG"
 
 echo "[dev] compiling..."
 "$GRADLE" -p "$ROOT" -q :desktop:classes
