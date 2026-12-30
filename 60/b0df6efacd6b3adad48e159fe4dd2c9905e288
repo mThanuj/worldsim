@@ -1,0 +1,18 @@
+core/src/main/java/worldsim/world/gen/Heightmap.java
+  h_2d5efb96d9194b 1-12
+core/src/main/java/worldsim/world/gen/HeightmapGenerator.java
+  h_2d5efb96d9194b 1-100
+core/src/test/java/worldsim/world/gen/HeightmapGeneratorTest.java
+  h_2d5efb96d9194b 1-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "60b0df6efacd6b3adad48e159fe4dd2c9905e288",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
