@@ -1,0 +1,18 @@
+game/src/main/java/worldsim/game/Style.java
+  h_2d5efb96d9194b 1-79
+game/src/main/resources/style.properties
+  h_2d5efb96d9194b 1-41
+game/src/test/java/worldsim/game/StyleTest.java
+  h_2d5efb96d9194b 1-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "4877788ace148618fa983d1e93eacbfe54f04de7",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
