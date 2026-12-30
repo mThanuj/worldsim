@@ -1,0 +1,12 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'libGDX viewer: map renderer, panels and input. Depends on core; core never depends on this.'
+
+dependencies {
+    api project(':core')
+    api "com.badlogicgames.gdx:gdx:${gdxVersion}"
+    testImplementation "com.badlogicgames.gdx:gdx-backend-headless:${gdxVersion}"
+    testRuntimeOnly "com.badlogicgames.gdx:gdx-platform:${gdxVersion}:natives-desktop"
+}

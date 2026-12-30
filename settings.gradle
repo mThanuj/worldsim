@@ -1,4 +1,3 @@
 rootProject.name = 'worldsim'
 
-// game (libGDX screens) and desktop (launcher) modules are added in milestone M4.
-include 'core', 'tools'
+include 'core', 'tools', 'game', 'desktop'
