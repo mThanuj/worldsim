@@ -1,0 +1,16 @@
+core/src/main/java/worldsim/world/gen/NameGenerator.java
+  h_2d5efb96d9194b 1-47
+core/src/test/java/worldsim/world/gen/NameGeneratorTest.java
+  h_2d5efb96d9194b 1-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "9339f4d88f3dbf63dac9020eae3c4b86fc409e4e",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
