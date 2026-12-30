@@ -3,6 +3,7 @@ package worldsim.world.gen;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import worldsim.economy.ForageCapacity;
 import worldsim.world.HexGrid;
 import worldsim.world.Province;
 import worldsim.world.ProvinceStats;
@@ -18,7 +19,10 @@ import worldsim.world.Terrain;
  */
 public final class StartPlacer {
 
-    /** A "strong" start has farmland, wood, stone and at least one ore tile (ore feeds the tool chain). */
+    /** Wild food per day a province must offer so that a 50-person camp can live off it (about 42 are eaten daily). */
+    static final double STRONG_MIN_FORAGE = 45.0;
+    static final double BASIC_MIN_FORAGE = 30.0;
+    /** A "strong" start has farmland, wood, stone and at least one ore tile (ore feeds the tool chain), and enough food. */
     static final int STRONG_MIN_FERTILE_TILES = 6;
     static final int STRONG_MIN_TIMBER_TILES = 3;
     static final int STRONG_MIN_STONE_TILES = 2;
@@ -79,7 +83,8 @@ public final class StartPlacer {
 
     /**
      * The best tier of provinces that has enough members for every founder: strong starts, else
-     * basic starts, else any province with a home tile. Spacing, not score, picks among them.
+     * basic starts, else any province with a home tile. Spacing, not score, picks among them. Both
+     * named tiers require enough wild food to feed a founding camp.
      */
     private static List<Integer> founderPool(WorldGenConfig config, List<Province> provinces, int[] home) {
         List<Integer> strong = new ArrayList<>();
@@ -91,10 +96,13 @@ public final class StartPlacer {
             }
             any.add(province.id());
             ProvinceStats stats = province.stats();
+            double forage = ForageCapacity.of(stats).total();
             if (stats.tiles(ResourceType.FERTILE_SOIL) >= BASIC_MIN_FERTILE_TILES
-                    && stats.tiles(ResourceType.TIMBER) >= BASIC_MIN_TIMBER_TILES) {
+                    && stats.tiles(ResourceType.TIMBER) >= BASIC_MIN_TIMBER_TILES
+                    && forage >= BASIC_MIN_FORAGE) {
                 basic.add(province.id());
-                if (stats.tiles(ResourceType.FERTILE_SOIL) >= STRONG_MIN_FERTILE_TILES
+                if (forage >= STRONG_MIN_FORAGE
+                        && stats.tiles(ResourceType.FERTILE_SOIL) >= STRONG_MIN_FERTILE_TILES
                         && stats.tiles(ResourceType.STONE) >= STRONG_MIN_STONE_TILES
                         && stats.tiles(ResourceType.ORE) >= STRONG_MIN_ORE_TILES
                         && stats.tiles(ResourceType.TIMBER) >= STRONG_MIN_TIMBER_TILES) {
