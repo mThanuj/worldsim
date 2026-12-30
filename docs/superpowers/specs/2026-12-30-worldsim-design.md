@@ -120,7 +120,9 @@ drives armies, migration, wanderers and trade.
 
 ### 4.2 Generation pipeline (all seeded; each step its own testable class)
 
-1. **Heightmap:** layered noise + edge falloff → continents and oceans. `landRatio` default 0.40.
+1. **Heightmap:** a few seeded continent domes (3 on the default map) roughened by layered noise,
+   plus edge falloff → separate continents and oceans. `landRatio` default 0.40. A separate relief
+   noise decides where hills and mountains rise, so ranges are not confined to continent cores.
 2. **Climate → terrain:** temperature from latitude + noise, moisture from noise. Terrains:
    ocean, coast, plains, forest, hills, mountains, desert, tundra.
 3. **Tile resources:**
@@ -129,13 +131,15 @@ drives armies, migration, wanderers and trade.
    |---|---|---|
    | Timber | Forest | Depletes when cut; regrows slowly |
    | Stone | Hills, mountains | Finite, large deposits |
-   | Clay | Riverbanks, plains near water | Finite, large deposits |
+   | Clay | Plains within 3 tiles of the ocean (riverbanks once rivers exist) | Finite, large deposits |
    | Ore | Mountains, hills | Finite veins |
-   | Fertile soil | Plains, river valleys | Sets farm yield (no exhaustion in v1) |
-   | Fish | Coast, lakes | Depletes when overfished; regrows |
+   | Fertile soil | Plains | Sets farm yield (no exhaustion in v1) |
+   | Fish | Coast (low land touching the ocean) | Depletes when overfished; regrows |
 
-4. **Provinces:** Poisson-disc seed points on land; tiles grow to the nearest seed (100–300 tiles
-   each). Derived stats: fertility, resource totals, defense bonus, movement cost.
+4. **Provinces:** spread-out seed points on land; provinces grow outward over land in lock-step so
+   each is contiguous (about 80 land tiles each at the default size). Derived stats: fertility,
+   resource totals, defense bonus, movement cost. Provinces whose coasts are within 8 tiles and
+   that are not land neighbours get a sea link.
 5. **Start placement:** 8 founding nations (player + 7 AI) on fertile, resource-rich tiles, far
    apart (maximize minimum pairwise distance). 20–40 neutral villages (default 30) on remaining
    good land.
@@ -526,6 +530,6 @@ Each milestone ends with something runnable and gets its own implementation plan
 
 ## 16. Deferred (out of scope for v1)
 
-State debt, currency minting as a policy, tech trees, soil exhaustion, extra goods (cloth,
-glass, etc.), religion and culture, multiplayer, difficulty bonuses for AI, tactical battles,
+State debt, currency minting as a policy, tech trees, soil exhaustion, rivers and lakes, extra
+goods (cloth, glass, etc.), religion and culture, multiplayer, difficulty bonuses for AI, tactical battles,
 modding support beyond the JSON data files.
