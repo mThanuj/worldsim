@@ -33,6 +33,11 @@ public final class SimulationRunner {
         return latest.get();
     }
 
+    /** Queues a command for the simulation's next tick. Callable from any thread. */
+    public void submit(Command command) {
+        simulation.submit(command);
+    }
+
     public Speed speed() {
         return speed;
     }

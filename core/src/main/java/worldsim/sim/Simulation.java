@@ -30,6 +30,8 @@ public final class Simulation {
     private final SimClock clock = new SimClock();
     private final List<Camp> camps;
     private final List<SimSystem> systems;
+    private final CommandQueue commands = new CommandQueue();
+    private final List<AppliedCommand> commandLog = new ArrayList<>();
 
     private Simulation(World world, List<Camp> camps, List<SimSystem> systems) {
         this.world = world;
@@ -94,9 +96,26 @@ public final class Simulation {
         return Collections.unmodifiableList(camps);
     }
 
-    /** Advances the world by one day. */
+    /** Queues a command to be applied at the start of the next tick. Callable from any thread. */
+    public void submit(Command command) {
+        commands.submit(command);
+    }
+
+    /**
+     * Every command applied so far, with the day it was applied, in order. Read it only from the
+     * thread that steps the simulation, or after that thread has stopped.
+     */
+    public List<AppliedCommand> commandLog() {
+        return Collections.unmodifiableList(commandLog);
+    }
+
+    /** Advances the world by one day: first the queued commands, then the systems. */
     public void step() {
         long day = clock.day();
+        for (Command command : commands.drain()) {
+            command.apply(this);
+            commandLog.add(new AppliedCommand(day, command));
+        }
         for (SimSystem system : systems) {
             if (system.cadence().isDue(day)) {
                 system.update(day, camps);
