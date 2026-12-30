@@ -1,0 +1,30 @@
+desktop/src/main/java/worldsim/desktop/Main.java
+  h_2d5efb96d9194b 8,26
+game/src/main/java/worldsim/game/StartScreen.java
+  h_2d5efb96d9194b 16,99-102
+game/src/test/java/worldsim/game/StartScreenTest.java
+  h_2d5efb96d9194b 15,63-68
+gradle.properties
+  h_2d5efb96d9194b 3-7
+net/build.gradle
+  h_2d5efb96d9194b 10-22
+net/src/main/java/worldsim/net/GameVersion.java
+  h_2d5efb96d9194b 1-55
+net/src/main/resources/worldsim-version.properties
+  h_2d5efb96d9194b 1-2
+net/src/test/java/worldsim/net/GameVersionTest.java
+  h_2d5efb96d9194b 1-29
+server/src/main/java/worldsim/server/ServerMain.java
+  h_2d5efb96d9194b 6,23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "7ef2c9d7cd9f6ab381e554661be336a7ee350ccd",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
