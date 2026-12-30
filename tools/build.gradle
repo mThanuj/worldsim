@@ -1,0 +1,13 @@
+plugins {
+    id 'application'
+}
+
+description = 'Headless runner: generates worlds and prints reports and ASCII maps.'
+
+dependencies {
+    implementation project(':core')
+}
+
+application {
+    mainClass = 'worldsim.tools.WorldGenMain'
+}

@@ -1,0 +1,1 @@
+description = 'Pure-Java simulation core. Must never depend on libGDX.'

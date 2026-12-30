@@ -1,0 +1,16 @@
+# Gradle and build output
+.gradle/
+build/
+out/
+
+# IDE and editor files
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+bin/
+
+# OS files
+.DS_Store
