@@ -1,0 +1,22 @@
+core/src/main/java/worldsim/sim/Pacer.java
+  h_2d5efb96d9194b 1-39
+core/src/main/java/worldsim/sim/SimulationRunner.java
+  h_2d5efb96d9194b 1-122
+core/src/main/java/worldsim/sim/Speed.java
+  h_2d5efb96d9194b 1-25
+core/src/test/java/worldsim/sim/PacerTest.java
+  h_2d5efb96d9194b 1-71
+core/src/test/java/worldsim/sim/SimulationRunnerTest.java
+  h_2d5efb96d9194b 1-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "e1e8af3901fca1825174528df7fa2fa10f238687",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
