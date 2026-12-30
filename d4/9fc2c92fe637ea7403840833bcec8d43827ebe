@@ -1,0 +1,24 @@
+net/src/main/java/worldsim/net/InMemoryTransport.java
+  h_2d5efb96d9194b 1-94
+net/src/main/java/worldsim/net/TcpAcceptor.java
+  h_2d5efb96d9194b 1-62
+net/src/main/java/worldsim/net/TcpTransport.java
+  h_2d5efb96d9194b 1-98
+net/src/main/java/worldsim/net/Transport.java
+  h_2d5efb96d9194b 1-36
+net/src/test/java/worldsim/net/InMemoryTransportTest.java
+  h_2d5efb96d9194b 1-86
+net/src/test/java/worldsim/net/TcpTransportTcpTest.java
+  h_2d5efb96d9194b 1-135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "d49fc2c92fe637ea7403840833bcec8d43827ebe",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
