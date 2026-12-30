@@ -1,0 +1,16 @@
+docs/superpowers/specs/2026-12-30-worldsim-design.md
+  h_2d5efb96d9194b 7-8,14-15,27-28,52-54,103-105,530-531,546
+docs/superpowers/specs/2026-12-30-worldsim-multiplayer.md
+  h_2d5efb96d9194b 1-198
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "1b9d22b03a4022a9161782e0fbf1dc58d0a97c45",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
