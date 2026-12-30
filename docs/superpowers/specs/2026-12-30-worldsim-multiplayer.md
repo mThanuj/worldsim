@@ -1,8 +1,8 @@
 # WorldSim: Multiplayer and Distribution (amendment to the design spec)
 
 - **Date:** 2026-12-30
-- **Status:** Design approved in brainstorm 2026-12-30; awaiting spec review. Numbers marked
-  *default* are starting values, not fixed requirements.
+- **Status:** Approved 2026-12-30. M2.2 (client and server) is implemented; M2.3 (packaging) is next.
+  Numbers marked *default* are starting values, not fixed requirements.
 - **Amends:** `2026-12-30-worldsim-design.md` sections 1, 2, 3.1, 3.3, 15 and 16 (multiplayer leaves
   the deferred list). Everything else in that spec stands.
 - **Milestones:** M2.2 "Client and server" and M2.3 "Packaging and releases", both between M2.1

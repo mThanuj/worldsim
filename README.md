@@ -1,14 +1,17 @@
 # WorldSim
 
-A single-player, real-time world simulator written in Java. You lead a small founding group on a
-procedurally generated world: every human has needs, buildings need real resources, and unhappy
-people can overthrow you. The full design is in
+A real-time world simulator written in Java, played alone or with friends (each human leads their
+own nation). You lead a small founding group on a procedurally generated world: every human has
+needs, buildings need real resources, and unhappy people can overthrow you. The full design is in
 `docs/superpowers/specs/2026-12-30-worldsim-design.md`.
 
 ## Status
 
-Milestone M2.1: a desktop viewer (map, camps, time controls, province panel) on top of M2 (humans,
-households, needs, happiness and lifecycle for the founding camps) with a hot-reload dev loop.
+Milestone M2.2: the game runs as a server and clients. Play alone, host a world for friends or join
+one, from a start screen or the command line, or run a dedicated server. The desktop viewer (map,
+camps, time controls, province panel) sits on top of M2 (humans, households, needs, happiness and
+lifecycle for the founding camps) with a hot-reload dev loop. There are no gameplay commands yet
+(orders arrive with M4), so friends can watch the same world run, not yet change it.
 
 ## Build and test
 
@@ -18,11 +21,16 @@ Requires Java 21. The Gradle wrapper downloads Gradle itself.
 ./gradlew build
 ```
 
-## Open the viewer
+## Open the game
 
 ```
-./gradlew :desktop:run --args="--seed 42"
+./gradlew :desktop:run
 ```
+
+With no options the start screen opens: your name, then **Play alone** (with a world seed),
+**Host a world** (port, speed, optional password) or **Join** (address, optional password, play as
+the first free nation or just watch). To skip it, start with `--solo`, `--seed`, `--host` or
+`--join`, for example `./gradlew :desktop:run --args="--seed 42"`.
 
 Controls: drag to pan, scroll to zoom, click a province to open its panel, `1` terrain, `2`
 province, `3` resource, `4` happiness map, `Space` pause or resume, `Esc` clear the selection, `F5`
@@ -30,7 +38,35 @@ reload `game/src/main/resources/style.properties` (colours and sizes) without re
 bar shows the date, population and the pause and speed buttons. The viewer saves where you are to
 `build/dev/view-state.properties` every two seconds and on exit.
 
-Options: `--seed`, `--resume`, `--state`, `--style`, `--help`.
+Options: `--seed`, `--solo`, `--host`, `--join`, `--port`, `--speed`, `--password`, `--name`,
+`--nation`, `--resume`, `--state`, `--style`, `--help`. Only a solo world saves and resumes its view.
+
+## Play with friends
+
+One person hosts: press **Host a world** (or start with `--host --speed 2 --password secret`). The
+side panel shows the address to give out, such as `192.168.1.5:47200`. Everyone else presses
+**Join** and types it (or starts with `--join 192.168.1.5:47200 --name Ada`).
+
+- Each player leads one of the eight founding nations; more people can watch. A name keeps its
+  nation: leave and come back under the same name and it is yours again.
+- A multiplayer world runs at the speed the host chose, with no pause. It ends when the host quits.
+- Direct connections only: friends on the same network just work; over the internet the host's
+  router must forward the port (47200 by default) to the host's computer, or use the dedicated
+  server on a machine that is reachable. There is no encryption and no accounts: use it with
+  friends, and set a password.
+
+To run a world without a window (for example on another computer):
+
+```
+./gradlew :server:run --args="--seed 1 --speed 2 --password secret"
+```
+
+Options: `--seed`, `--port`, `--speed 1|2|5`, `--password`, `--help`. It logs joins and leaves and
+stops with `Ctrl-C`.
+
+To start several windows on one computer, build the launchers once with
+`./gradlew :desktop:installDist` and run `desktop/build/install/desktop/bin/desktop` once per
+window (the server is `server/build/install/server/bin/server`).
 
 ## Hot reload
 
@@ -78,8 +114,12 @@ camp, and an invariant check. The same seed and year count always give the same 
 
 - `core`: the simulation (pure Java, no libGDX). World generation (`world`), humans and
   households (`people`), goods and foraging (`economy`), and the daily systems (`sim`).
-- `game`: the libGDX viewer (map mesh, input, panels, view state). Depends on `core`; `core`
-  never depends on it.
+- `game`: the libGDX viewer (start screen, map mesh, input, panels, view state). It reads only from a
+  `GameClient`. Depends on `core`, `net` and `server`; none of them depend on it.
 - `desktop`: the LWJGL3 launcher (`worldsim.desktop.Main`) and the hot-reload launcher
   (`worldsim.desktop.DevLauncher`).
+- `net`: the messages between clients and the server, their binary codec, and the in-memory and
+  TCP transports, plus `GameClient`. Depends on `core`.
+- `server`: `GameServer` (owns the simulation, the nation slots and the clock), `DedicatedServer`
+  and `ServerMain`. Depends on `core` and `net`.
 - `tools`: headless runners (`worldsim.tools.WorldGenMain` and `worldsim.tools.SimMain`).
