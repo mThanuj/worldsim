@@ -1,0 +1,20 @@
+core/src/main/java/worldsim/people/Layer.java
+  h_2d5efb96d9194b 1-9
+core/src/main/java/worldsim/people/Need.java
+  h_2d5efb96d9194b 1-25
+core/src/main/java/worldsim/people/Needs.java
+  h_2d5efb96d9194b 1-68
+core/src/test/java/worldsim/people/NeedsTest.java
+  h_2d5efb96d9194b 1-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "2a45e786826c4c9295c303d82ef34356ce0a38af",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
