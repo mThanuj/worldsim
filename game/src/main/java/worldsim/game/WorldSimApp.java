@@ -7,13 +7,11 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.ScreenUtils;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import worldsim.sim.Simulation;
-import worldsim.sim.SimulationRunner;
+import worldsim.net.GameClient;
 import worldsim.sim.Snapshot;
 import worldsim.sim.Speed;
 import worldsim.world.World;
 import worldsim.world.gen.WorldGenConfig;
-import worldsim.world.gen.WorldGenerator;
 
 /**
  * The viewer application: generates the world, runs the simulation and draws the map. The view
@@ -32,7 +30,8 @@ public final class WorldSimApp extends ApplicationAdapter {
     private float secondsSinceSave;
     private Style style;
     private World world;
-    private SimulationRunner runner;
+    private Session session;
+    private GameClient client;
     private HexLayout layout;
     private CameraModel cameraModel;
     private OrthographicCamera camera;
@@ -58,14 +57,15 @@ public final class WorldSimApp extends ApplicationAdapter {
         style = loadStyle();
         ViewState saved = options.resume() ? ViewStateFile.load(options.statePath()).orElse(null) : null;
         WorldGenConfig config = saved == null ? options.config() : WorldGenConfig.defaults(saved.seed());
-        world = WorldGenerator.generate(config);
-        runner = new SimulationRunner(Simulation.create(world));
-        if (saved != null) {
-            runner.advanceDays(saved.day());
-            runner.setSpeed(saved.speed());
-            runner.setPaused(saved.paused());
+        try {
+            session = saved == null
+                    ? Session.solo(config, 0, Speed.X1, true)
+                    : Session.solo(config, saved.day(), saved.speed(), saved.paused());
+        } catch (IOException e) {
+            throw new UncheckedIOException("cannot start the world", e);
         }
-        runner.start();
+        client = session.client();
+        world = client.world();
         layout = new HexLayout(world.grid(), 1.0);
         cameraModel = new CameraModel(
                 layout.worldWidth(), layout.worldHeight(), Math.max(1, Gdx.graphics.getWidth()), Math.max(1, Gdx.graphics.getHeight()));
@@ -87,7 +87,7 @@ public final class WorldSimApp extends ApplicationAdapter {
 
             @Override
             public void togglePause() {
-                runner.setPaused(!runner.isPaused());
+                WorldSimApp.this.togglePause();
             }
 
             @Override
@@ -118,7 +118,7 @@ public final class WorldSimApp extends ApplicationAdapter {
     /** The current view as a state that {@code --resume} can restore. */
     ViewState captureViewState() {
         return new ViewState(
-                world.seed(), runner.snapshot().day(), runner.speed(), runner.isPaused(), mode,
+                world.seed(), client.snapshot().day(), client.speed(), client.isPaused(), mode,
                 cameraModel.centerX(), cameraModel.centerY(), cameraModel.zoom(), selectedProvince);
     }
 
@@ -134,13 +134,12 @@ public final class WorldSimApp extends ApplicationAdapter {
         Hud created = new Hud(style, new Hud.Actions() {
             @Override
             public void togglePause() {
-                runner.setPaused(!runner.isPaused());
+                WorldSimApp.this.togglePause();
             }
 
             @Override
             public void setSpeed(Speed speed) {
-                runner.setSpeed(speed);
-                runner.setPaused(false);
+                client.setSpeed(speed);
             }
 
             @Override
@@ -151,6 +150,14 @@ public final class WorldSimApp extends ApplicationAdapter {
         });
         created.resize(cameraModel.viewWidth(), cameraModel.viewHeight());
         return created;
+    }
+
+    private void togglePause() {
+        if (client.isPaused()) {
+            client.resume();
+        } else {
+            client.pause();
+        }
     }
 
     private Style loadStyle() {
@@ -165,7 +172,7 @@ public final class WorldSimApp extends ApplicationAdapter {
     }
 
     private void refreshColors() {
-        Snapshot snapshot = runner.snapshot();
+        Snapshot snapshot = client.snapshot();
         mapMesh.setColors(TileColorizer.colors(world, mode, snapshot, style));
         coloredDay = snapshot.day();
         secondsSinceColors = 0;
@@ -197,12 +204,12 @@ public final class WorldSimApp extends ApplicationAdapter {
         camera.position.set((float) cameraModel.centerX(), (float) cameraModel.centerY(), 0f);
         camera.update();
         mapMesh.render(camera.combined);
-        overlay.draw(camera, cameraModel, runner.snapshot(), selectedProvince);
-        Snapshot snapshot = runner.snapshot();
+        overlay.draw(camera, cameraModel, client.snapshot(), selectedProvince);
+        Snapshot snapshot = client.snapshot();
         keepHappinessMapCurrent(snapshot, Gdx.graphics.getDeltaTime());
         ProvincePanelModel.Panel panel =
                 selectedProvince < 0 ? null : ProvincePanelModel.of(world, snapshot, selectedProvince);
-        hud.update(snapshot, runner.isPaused(), runner.speed(), mode, panel);
+        hud.update(snapshot, client.isPaused(), client.speed(), mode, panel);
         hud.draw(Gdx.graphics.getDeltaTime());
         secondsSinceSave += Gdx.graphics.getDeltaTime();
         if (secondsSinceSave >= SAVE_INTERVAL_SECONDS) {
@@ -214,7 +221,7 @@ public final class WorldSimApp extends ApplicationAdapter {
     @Override
     public void dispose() {
         saveViewState();
-        runner.stop();
+        session.close();
         mapMesh.dispose();
         overlay.dispose();
         hud.dispose();
@@ -237,8 +244,8 @@ public final class WorldSimApp extends ApplicationAdapter {
         return coloredDay;
     }
 
-    SimulationRunner runner() {
-        return runner;
+    GameClient client() {
+        return client;
     }
 
     World world() {

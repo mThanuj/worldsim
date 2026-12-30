@@ -104,24 +104,27 @@ class WorldSimAppSmokeTest {
         WorldSimApp app = new WorldSimApp(launch(dir));
         boolean[] states = new boolean[2];
         HeadlessHarness.run(app, 1280, 800, 2, listener -> {
-            states[0] = app.runner().isPaused();
+            states[0] = app.client().isPaused();
             app.inputHandler().keyDown(Input.Keys.SPACE);
-            states[1] = app.runner().isPaused();
+            waitUntil(() -> !app.client().isPaused());
+            states[1] = app.client().isPaused();
         });
         assertThat(states[0]).isTrue();
         assertThat(states[1]).isFalse();
     }
 
     @Test
-    void theTopBarButtonsControlTheRunner(@TempDir Path dir) {
+    void theTopBarButtonsControlTheClockThroughTheServer(@TempDir Path dir) {
         WorldSimApp app = new WorldSimApp(launch(dir));
         Object[] seen = new Object[3];
         HeadlessHarness.run(app, 1280, 800, 3, listener -> {
             app.hud().stage().getRoot().findActor("speed-X5").fire(new ChangeListener.ChangeEvent());
-            seen[0] = app.runner().speed();
-            seen[1] = app.runner().isPaused();
+            waitUntil(() -> app.client().speed() == Speed.X5 && !app.client().isPaused());
+            seen[0] = app.client().speed();
+            seen[1] = app.client().isPaused();
             app.hud().stage().getRoot().findActor("pause").fire(new ChangeListener.ChangeEvent());
-            seen[2] = app.runner().isPaused();
+            waitUntil(() -> app.client().isPaused());
+            seen[2] = app.client().isPaused();
         });
         assertThat(seen[0]).isEqualTo(Speed.X5);
         assertThat(seen[1]).isEqualTo(false);
@@ -160,7 +163,7 @@ class WorldSimAppSmokeTest {
         Snapshot[] snapshot = new Snapshot[1];
         HeadlessHarness.run(app, 1280, 800, 3, listener -> {
             restored[0] = app.captureViewState();
-            snapshot[0] = app.runner().snapshot();
+            snapshot[0] = app.client().snapshot();
         });
         assertThat(restored[0].seed()).isEqualTo(7);
         assertThat(restored[0].day()).isEqualTo(400);
@@ -181,9 +184,33 @@ class WorldSimAppSmokeTest {
         Files.writeString(file, "garbage");
         WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[] {"--resume", "--seed", "3", "--state", file.toString()}));
         long[] day = new long[1];
-        HeadlessHarness.run(app, 1280, 800, 2, listener -> day[0] = app.runner().snapshot().day());
+        HeadlessHarness.run(app, 1280, 800, 2, listener -> day[0] = app.client().snapshot().day());
         assertThat(day[0]).isZero();
         assertThat(app.captureViewState().seed()).isEqualTo(3);
+    }
+
+    @Test
+    void theWindowPlaysAsTheFirstNationThroughAClientThatIsClosedOnExit(@TempDir Path dir) {
+        WorldSimApp app = new WorldSimApp(launch(dir));
+        HeadlessHarness.run(app, 1280, 800, 2, listener -> {
+            assertThat(app.client().nation()).isZero();
+            assertThat(app.client().mode()).isEqualTo(worldsim.net.Mode.SOLO);
+            assertThat(app.client().isConnected()).isTrue();
+        });
+        assertThat(app.client().isConnected()).isFalse();
+    }
+
+    private static void waitUntil(java.util.function.BooleanSupplier condition) {
+        long deadline = System.nanoTime() + 10_000_000_000L;
+        while (!condition.getAsBoolean()) {
+            assertThat(System.nanoTime()).as("timed out waiting").isLessThan(deadline);
+            try {
+                Thread.sleep(5);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(e);
+            }
+        }
     }
 
     @Test
@@ -204,8 +231,7 @@ class WorldSimAppSmokeTest {
         WorldSimApp app = new WorldSimApp(launch(dir));
         HeadlessHarness.run(app, 1280, 800, 90, listener -> {
             app.inputHandler().keyDown(Input.Keys.NUM_4);
-            app.runner().setSpeed(Speed.MAX);
-            app.runner().setPaused(false);
+            app.client().setSpeed(Speed.MAX);
         });
         assertThat(app.mode()).isEqualTo(MapMode.HAPPINESS);
         assertThat(app.coloredDay()).isGreaterThan(0);

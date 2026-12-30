@@ -22,7 +22,7 @@ tasks.register('devClasspath') {
     group = 'application'
     description = 'Prints the class directories to watch and the classpath for the dev launcher (used by scripts/dev.sh).'
     doLast {
-        def projects = [project(':core'), project(':game'), project]
+        def projects = [project(':core'), project(':net'), project(':server'), project(':game'), project]
         def watch = []
         projects.each { p ->
             watch.addAll(p.sourceSets.main.output.classesDirs.files)
