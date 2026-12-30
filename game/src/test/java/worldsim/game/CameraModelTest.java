@@ -32,6 +32,20 @@ class CameraModelTest {
     }
 
     @Test
+    void worldPointsMapToScreenPointsAndBack() {
+        CameraModel camera = camera();
+        camera.set(150, 90, 6.0);
+        for (double sx : new double[] {0, 123.5, 400, 799}) {
+            assertThat(camera.screenX(camera.worldX(sx))).isCloseTo(sx, within(1e-9));
+        }
+        for (double sy : new double[] {0, 77.25, 300, 599}) {
+            assertThat(camera.screenY(camera.worldY(sy))).isCloseTo(sy, within(1e-9));
+        }
+        assertThat(camera.screenX(camera.centerX())).isCloseTo(400, within(1e-9));
+        assertThat(camera.screenY(camera.centerY())).isCloseTo(300, within(1e-9));
+    }
+
+    @Test
     void zoomingKeepsThePointUnderTheCursorFixed() {
         CameraModel camera = camera();
         camera.set(200, 100, 4.0);

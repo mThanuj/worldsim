@@ -21,6 +21,8 @@ public final class WorldSimApp extends ApplicationAdapter {
     private CameraModel cameraModel;
     private OrthographicCamera camera;
     private MapMesh mapMesh;
+    private OverlayRenderer overlay;
+    private int selectedProvince = -1;
     private MapMode mode = MapMode.TERRAIN;
     private MapInputHandler input;
 
@@ -43,6 +45,7 @@ public final class WorldSimApp extends ApplicationAdapter {
                 layout.worldWidth(), layout.worldHeight(), Math.max(1, Gdx.graphics.getWidth()), Math.max(1, Gdx.graphics.getHeight()));
         camera = new OrthographicCamera();
         mapMesh = new MapMesh(world.grid(), layout);
+        overlay = new OverlayRenderer(world, layout, style);
         refreshColors();
         input = new MapInputHandler(cameraModel, new MapInputHandler.Listener() {
             @Override
@@ -52,7 +55,9 @@ public final class WorldSimApp extends ApplicationAdapter {
             }
 
             @Override
-            public void clicked(int screenX, int screenY) {}
+            public void clicked(int screenX, int screenY) {
+                selectedProvince = MapPicker.provinceAt(world, layout, cameraModel, screenX, screenY);
+            }
 
             @Override
             public void togglePause() {
@@ -62,11 +67,14 @@ public final class WorldSimApp extends ApplicationAdapter {
             @Override
             public void reloadStyle() {
                 style = loadStyle();
+                overlay.setStyle(style);
                 refreshColors();
             }
 
             @Override
-            public void clearSelection() {}
+            public void clearSelection() {
+                selectedProvince = -1;
+            }
         });
         Gdx.input.setInputProcessor(input);
     }
@@ -103,12 +111,14 @@ public final class WorldSimApp extends ApplicationAdapter {
         camera.position.set((float) cameraModel.centerX(), (float) cameraModel.centerY(), 0f);
         camera.update();
         mapMesh.render(camera.combined);
+        overlay.draw(camera, cameraModel, runner.snapshot(), selectedProvince);
     }
 
     @Override
     public void dispose() {
         runner.stop();
         mapMesh.dispose();
+        overlay.dispose();
     }
 
     /** The input handler, for tests. */
@@ -126,5 +136,17 @@ public final class WorldSimApp extends ApplicationAdapter {
 
     SimulationRunner runner() {
         return runner;
+    }
+
+    World world() {
+        return world;
+    }
+
+    HexLayout layout() {
+        return layout;
+    }
+
+    int selectedProvince() {
+        return selectedProvince;
     }
 }

@@ -39,6 +39,28 @@ class WorldSimAppSmokeTest {
     }
 
     @Test
+    void clickingACampSelectsItsProvinceAndEscapeClearsIt() {
+        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[0]));
+        int[] selected = new int[3];
+        HeadlessHarness.run(app, 1280, 800, 4, listener -> {
+            worldsim.world.Settlement settlement = app.world().settlements().get(0);
+            CameraModel camera = app.cameraModel();
+            camera.set(app.layout().centerX(settlement.homeTile()), app.layout().centerY(settlement.homeTile()), 12.0);
+            MapInputHandler input = app.inputHandler();
+            int sx = (int) Math.round(camera.screenX(app.layout().centerX(settlement.homeTile())));
+            int sy = (int) Math.round(camera.screenY(app.layout().centerY(settlement.homeTile())));
+            selected[0] = settlement.provinceId();
+            input.touchDown(sx, sy, 0, 0);
+            input.touchUp(sx, sy, 0, 0);
+            selected[1] = app.selectedProvince();
+            input.keyDown(Input.Keys.ESCAPE);
+            selected[2] = app.selectedProvince();
+        });
+        assertThat(selected[1]).isEqualTo(selected[0]);
+        assertThat(selected[2]).isEqualTo(-1);
+    }
+
+    @Test
     void spaceTogglesThePausedFlag() {
         WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[0]));
         boolean[] states = new boolean[2];

@@ -79,6 +79,16 @@ public final class CameraModel {
         return centerY - (screenY - viewHeight / 2.0) / zoom;
     }
 
+    /** The screen x of a world x (the inverse of {@link #worldX}). */
+    public double screenX(double worldX) {
+        return (worldX - centerX) * zoom + viewWidth / 2.0;
+    }
+
+    /** The screen y (pointing down) of a world y (the inverse of {@link #worldY}). */
+    public double screenY(double worldY) {
+        return (centerY - worldY) * zoom + viewHeight / 2.0;
+    }
+
     /** Drags the map by a screen movement: the content follows the pointer. */
     public void panByPixels(double dx, double dy) {
         centerX -= dx / zoom;
