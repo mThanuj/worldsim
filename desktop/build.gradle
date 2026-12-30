@@ -17,3 +17,23 @@ application {
         applicationDefaultJvmArgs = ['-XstartOnFirstThread']
     }
 }
+
+tasks.register('devClasspath') {
+    group = 'application'
+    description = 'Prints the class directories to watch and the classpath for the dev launcher (used by scripts/dev.sh).'
+    doLast {
+        def projects = [project(':core'), project(':game'), project]
+        def watch = []
+        projects.each { p ->
+            watch.addAll(p.sourceSets.main.output.classesDirs.files)
+            if (p.sourceSets.main.output.resourcesDir) {
+                watch.add(p.sourceSets.main.output.resourcesDir)
+            }
+        }
+        // Third-party jars only: the game's own code comes from the watched class directories.
+        def jars = sourceSets.main.runtimeClasspath.files.findAll { it.name.endsWith('.jar') && !it.path.contains('/build/libs/') }
+        def sep = File.pathSeparator
+        println 'WATCH=' + watch.collect { it.absolutePath }.join(sep)
+        println 'CLASSPATH=' + (watch + jars).collect { it.absolutePath }.join(sep)
+    }
+}
