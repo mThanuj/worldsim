@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 
 /**
@@ -44,6 +45,14 @@ public final class UiSkin {
         button.checked = skin.newDrawable("white", color(style.color("ui.buttonActive"), 1f));
         button.over = skin.newDrawable("white", color(style.color("ui.button"), 1f).lerp(Color.WHITE, 0.15f));
         skin.add("default", button);
+
+        TextField.TextFieldStyle field = new TextField.TextFieldStyle();
+        field.font = font;
+        field.fontColor = text;
+        field.cursor = skin.newDrawable("white", text);
+        field.selection = skin.newDrawable("white", color(style.color("ui.accent"), 0.6f));
+        field.background = skin.newDrawable("white", color(style.color("ui.background"), 1f));
+        skin.add("default", field);
         return skin;
     }
 

@@ -30,9 +30,19 @@ echo "[dev] recompiling on every save in the background; edit scripts/dev.proper
 COMPILER_PID=$!
 trap 'kill "$COMPILER_PID" 2>/dev/null || true' EXIT
 
+# The start screen is for people who start the game by hand. The dev loop goes straight into a solo
+# world unless you pass --solo, --host or --join yourself.
+MODE_ARG=(--solo)
+for argument in "$@"; do
+  case "$argument" in
+    --solo|--host|--join) MODE_ARG=() ;;
+  esac
+done
+
 java -cp "$CLASSPATH_VALUE" worldsim.desktop.DevLauncher \
   --watch "$WATCH" --classpath "$CLASSPATH_VALUE" \
   --settings "$ROOT/scripts/dev.properties" -- \
   --state "$ROOT/build/dev/view-state.properties" \
   --style "$ROOT/game/src/main/resources/style.properties" \
+  ${MODE_ARG[@]+"${MODE_ARG[@]}"} \
   "$@"

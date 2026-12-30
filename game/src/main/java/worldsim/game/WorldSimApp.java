@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.ScreenUtils;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.concurrent.atomic.AtomicReference;
 import worldsim.net.GameClient;
 import worldsim.net.Mode;
 import worldsim.sim.Snapshot;
@@ -44,6 +45,14 @@ public final class WorldSimApp extends ApplicationAdapter {
     private long coloredDay;
     private float secondsSinceColors;
     private MapInputHandler input;
+    private LaunchOptions.PlayMode playing;
+    private StartScreen startScreen;
+    private boolean starterRunning;
+    private volatile boolean disposed;
+    private final AtomicReference<Started> starting = new AtomicReference<>();
+
+    /** The outcome of starting a world from the start screen: a session, or the reason there is none. */
+    private record Started(Session session, StartRequest request, String problem) {}
 
     public WorldSimApp(LaunchOptions options) {
         this.options = options;
@@ -56,9 +65,48 @@ public final class WorldSimApp extends ApplicationAdapter {
     @Override
     public void create() {
         style = loadStyle();
+        if (options.playMode() == LaunchOptions.PlayMode.MENU) {
+            startScreen = new StartScreen(style, options, this::startFromMenu);
+            Gdx.input.setInputProcessor(startScreen.stage());
+            return;
+        }
         ViewState saved = options.resume() ? ViewStateFile.load(options.statePath()).orElse(null) : null;
-        WorldGenConfig config = saved == null ? options.config() : WorldGenConfig.defaults(saved.seed());
-        session = openSession(config, saved);
+        StartRequest request = StartRequest.from(options);
+        if (saved != null) {
+            request = request.withSeed(saved.seed());
+        }
+        enterWorld(openSession(request, saved), request.mode(), saved);
+    }
+
+    /** Starts the world the player chose on the start screen, off the window thread: it can take seconds. */
+    private void startFromMenu(StartRequest request) {
+        if (starterRunning) {
+            return;
+        }
+        starterRunning = true;
+        startScreen.setBusy(true);
+        startScreen.showStatus(request.mode() == LaunchOptions.PlayMode.JOIN ? "Joining..." : "Starting the world...", false);
+        Thread starter = new Thread(() -> {
+            Started result;
+            try {
+                result = new Started(openSession(request, null), request, "");
+            } catch (SessionException e) {
+                result = new Started(null, request, e.getMessage());
+            }
+            if (disposed && result.session() != null) {
+                result.session().close();
+                return;
+            }
+            starting.set(result);
+        }, "world-starter");
+        starter.setDaemon(true);
+        starter.start();
+    }
+
+    /** Builds everything the window needs around a world that is ready: the map, the overlays, the panels and the input. */
+    private void enterWorld(Session newSession, LaunchOptions.PlayMode playMode, ViewState saved) {
+        session = newSession;
+        playing = playMode;
         client = session.client();
         world = client.world();
         layout = new HexLayout(world.grid(), 1.0);
@@ -110,21 +158,22 @@ public final class WorldSimApp extends ApplicationAdapter {
         }
     }
 
-    private Session openSession(WorldGenConfig config, ViewState saved) {
+    private Session openSession(StartRequest request, ViewState saved) {
         try {
-            return switch (options.playMode()) {
+            WorldGenConfig config = WorldGenConfig.defaults(request.seed());
+            return switch (request.mode()) {
                 case SOLO -> saved == null
                         ? Session.solo(config, 0, Speed.X1, true)
                         : Session.solo(config, saved.day(), saved.speed(), saved.paused());
-                case HOST -> Session.host(config, options.speed(), options.password(), options.port(), options.playerName());
-                case JOIN -> Session.join(options.joinHost(), options.port(), options.playerName(), options.password(), options.nation());
+                case HOST -> Session.host(config, request.speed(), request.password(), request.port(), request.name());
+                case JOIN -> Session.join(request.joinHost(), request.port(), request.name(), request.password(), request.nation());
+                case MENU -> throw new IllegalStateException("the start screen is not a way to play");
             };
         } catch (IOException e) {
-            String where = options.joinHost() + ":" + options.port();
-            throw new SessionException(switch (options.playMode()) {
-                case SOLO -> "cannot start the world: " + e.getMessage();
-                case HOST -> "cannot host on port " + options.port() + ": " + e.getMessage();
-                case JOIN -> "cannot join " + where + ": " + e.getMessage();
+            throw new SessionException(switch (request.mode()) {
+                case SOLO, MENU -> "cannot start the world: " + e.getMessage();
+                case HOST -> "cannot host on port " + request.port() + ": " + e.getMessage();
+                case JOIN -> "cannot join " + request.joinHost() + ":" + request.port() + ": " + e.getMessage();
             }, e);
         }
     }
@@ -137,7 +186,7 @@ public final class WorldSimApp extends ApplicationAdapter {
     }
 
     void saveViewState() {
-        if (options.playMode() != LaunchOptions.PlayMode.SOLO) {
+        if (playing != LaunchOptions.PlayMode.SOLO) {
             return; // the saved view restores a solo world only
         }
         try {
@@ -210,6 +259,10 @@ public final class WorldSimApp extends ApplicationAdapter {
     @Override
     public void resize(int width, int height) {
         if (width > 0 && height > 0) {
+            if (startScreen != null) {
+                startScreen.resize(width, height);
+                return;
+            }
             cameraModel.resize(width, height);
             hud.resize(width, height);
         }
@@ -220,6 +273,10 @@ public final class WorldSimApp extends ApplicationAdapter {
         int background = style.color("ui.background");
         ScreenUtils.clear(
                 ((background >> 16) & 0xff) / 255f, ((background >> 8) & 0xff) / 255f, (background & 0xff) / 255f, 1f);
+        if (startScreen != null) {
+            renderStartScreen();
+            return;
+        }
         double zoom = cameraModel.zoom();
         camera.setToOrtho(false, (float) (cameraModel.viewWidth() / zoom), (float) (cameraModel.viewHeight() / zoom));
         camera.position.set((float) cameraModel.centerX(), (float) cameraModel.centerY(), 0f);
@@ -247,8 +304,32 @@ public final class WorldSimApp extends ApplicationAdapter {
         }
     }
 
+    /** Draws the start screen, and moves on to the world once the one the player asked for is ready. */
+    private void renderStartScreen() {
+        Started result = starting.getAndSet(null);
+        if (result != null) {
+            starterRunning = false;
+            if (result.session() != null) {
+                startScreen.dispose();
+                startScreen = null;
+                enterWorld(result.session(), result.request().mode(), null);
+                return;
+            }
+            startScreen.showStatus(result.problem(), true);
+            startScreen.setBusy(false);
+        }
+        startScreen.draw(Gdx.graphics.getDeltaTime());
+    }
+
     @Override
     public void dispose() {
+        disposed = true;
+        if (startScreen != null) {
+            startScreen.dispose();
+        }
+        if (session == null) {
+            return;
+        }
         saveViewState();
         session.close();
         mapMesh.dispose();
@@ -279,6 +360,11 @@ public final class WorldSimApp extends ApplicationAdapter {
 
     Session session() {
         return session;
+    }
+
+    /** The start screen while it is showing, else null. */
+    StartScreen startScreen() {
+        return startScreen;
     }
 
     World world() {

@@ -39,7 +39,9 @@ class WorldSimAppTcpTest {
     }
 
     private static String label(WorldSimApp app, String name) {
-        Actor actor = app.hud().stage().getRoot().findActor(name);
+        Actor actor = app.hud() != null
+                ? app.hud().stage().getRoot().findActor(name)
+                : app.startScreen().stage().getRoot().findActor(name);
         return ((Label) actor).getText().toString();
     }
 
@@ -133,6 +135,62 @@ class WorldSimAppTcpTest {
             assertThatThrownBy(() -> HeadlessHarness.run(app, 2))
                     .isInstanceOf(AssertionError.class)
                     .hasMessageContaining("cannot host on port " + server.port());
+        }
+    }
+
+    private static void type(WorldSimApp app, String field, String text) {
+        ((com.badlogic.gdx.scenes.scene2d.ui.TextField) app.startScreen().stage().getRoot().findActor(field)).setText(text);
+    }
+
+    private static void click(WorldSimApp app, String name) {
+        app.startScreen().stage().getRoot().findActor(name).fire(new com.badlogic.gdx.scenes.scene2d.utils.ChangeListener.ChangeEvent());
+    }
+
+    private static boolean renderedUntilInTheWorld(WorldSimApp app) {
+        app.render();
+        return app.client() != null;
+    }
+
+    @Test
+    void hostingFromTheStartScreenEntersAHostedWorld(@TempDir Path dir) {
+        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[] {"--state", dir.resolve("s").toString()}));
+        Object[] seen = new Object[3];
+        HeadlessHarness.run(app, 1280, 800, 3, listener -> {
+            type(app, "host-port", "0");
+            click(app, "host");
+            waitUntil(() -> renderedUntilInTheWorld(app));
+            seen[0] = app.client().mode();
+            seen[1] = app.session().port() > 0;
+            seen[2] = app.startScreen();
+        });
+        assertThat(seen[0]).isEqualTo(Mode.MULTIPLAYER);
+        assertThat(seen[1]).isEqualTo(true);
+        assertThat(seen[2]).isNull();
+    }
+
+    @Test
+    void joiningFromTheStartScreenShowsTheReasonWhenRefusedAndEntersTheWorldOnceItIsFixed(@TempDir Path dir) throws Exception {
+        try (DedicatedServer server = server("secret")) {
+            WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[] {"--state", dir.resolve("s").toString()}));
+            String[] seen = new String[3];
+            HeadlessHarness.run(app, 1280, 800, 3, listener -> {
+                type(app, "join-address", "127.0.0.1:" + server.port());
+                type(app, "join-password", "wrong");
+                click(app, "join");
+                waitUntil(() -> {
+                    app.render();
+                    return label(app, "status").startsWith("cannot join");
+                });
+                seen[0] = label(app, "status");
+                seen[1] = String.valueOf(app.client() == null && app.startScreen() != null);
+                type(app, "join-password", "secret");
+                click(app, "join");
+                waitUntil(() -> renderedUntilInTheWorld(app));
+                seen[2] = String.valueOf(app.client().nation());
+            });
+            assertThat(seen[0]).isEqualTo("cannot join 127.0.0.1:" + server.port() + ": wrong password");
+            assertThat(seen[1]).isEqualTo("true");
+            assertThat(seen[2]).isEqualTo("0");
         }
     }
 }

@@ -23,7 +23,7 @@ class WorldSimAppSmokeTest {
 
     /** Default options, with the view state kept in a temporary directory so tests never write into the project. */
     private static LaunchOptions launch(Path dir) {
-        return LaunchOptions.parse(new String[] {"--state", dir.resolve("view-state.properties").toString()});
+        return LaunchOptions.parse(new String[] {"--solo", "--state", dir.resolve("view-state.properties").toString()});
     }
 
     @Test
@@ -211,6 +211,46 @@ class WorldSimAppSmokeTest {
                 throw new IllegalStateException(e);
             }
         }
+    }
+
+    @Test
+    void withoutAChoiceTheStartScreenShowsFirstAndPlayingAloneEntersTheWorld(@TempDir Path dir) {
+        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[] {"--state", dir.resolve("view-state.properties").toString()}));
+        boolean[] seen = new boolean[3];
+        HeadlessHarness.run(app, 1280, 800, 3, listener -> {
+            seen[0] = app.startScreen() != null && app.client() == null;
+            app.startScreen().stage().getRoot().findActor("solo").fire(new ChangeListener.ChangeEvent());
+            waitUntil(() -> {
+                app.render();
+                return app.client() != null;
+            });
+            seen[1] = app.startScreen() == null;
+            seen[2] = app.client().mode() == worldsim.net.Mode.SOLO && app.client().nation() == 0;
+        });
+        assertThat(seen).containsExactly(true, true, true);
+        assertThat(app.client().isConnected()).as("closed on exit").isFalse();
+    }
+
+    @Test
+    void aFormThatIsNotValidShowsWhatIsWrongAndStartsNothing(@TempDir Path dir) {
+        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[] {"--state", dir.resolve("view-state.properties").toString()}));
+        String[] status = new String[1];
+        HeadlessHarness.run(app, 1280, 800, 2, listener -> {
+            ((com.badlogic.gdx.scenes.scene2d.ui.TextField) app.startScreen().stage().getRoot().findActor("seed")).setText("not a number");
+            app.startScreen().stage().getRoot().findActor("solo").fire(new ChangeListener.ChangeEvent());
+            app.render();
+            status[0] = ((Label) app.startScreen().stage().getRoot().findActor("status")).getText().toString();
+        });
+        assertThat(status[0]).isEqualTo("The world seed must be a whole number.");
+        assertThat(app.client()).isNull();
+    }
+
+    @Test
+    void closingTheWindowWhileOnTheStartScreenIsHarmless(@TempDir Path dir) {
+        WorldSimApp app = new WorldSimApp(LaunchOptions.parse(new String[] {"--state", dir.resolve("view-state.properties").toString()}));
+        HeadlessHarness.run(app, 1280, 800, 2, listener -> app.render());
+        assertThat(app.client()).isNull();
+        assertThat(Files.exists(dir.resolve("view-state.properties"))).isFalse();
     }
 
     @Test

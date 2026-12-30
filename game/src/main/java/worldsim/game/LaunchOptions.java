@@ -14,7 +14,7 @@ import worldsim.world.gen.WorldGenConfig;
  * @param statePath  where the view state is saved and loaded (solo only)
  * @param stylePath  a style file to read instead of the built-in one (and to reload on F5), or null
  * @param help       true if usage was requested instead of opening the window
- * @param playMode   play alone, host a world for others, or join someone else's world
+ * @param playMode   the start screen, play alone, host a world for others, or join someone else's world
  * @param port       the port to host on, or the port of the server to join
  * @param speed      the fixed speed of a hosted world
  * @param password   the password a hosted world asks for, or the one to give when joining; empty for none
@@ -36,8 +36,9 @@ public record LaunchOptions(
         String playerName,
         int nation) {
 
-    /** How the window gets its world. */
+    /** How the window gets its world. MENU shows the start screen and lets the player choose. */
     public enum PlayMode {
+        MENU,
         SOLO,
         HOST,
         JOIN
@@ -50,7 +51,7 @@ public record LaunchOptions(
         return """
                 Usage: worldsim [options]
                   --seed <n>        world seed (default 1)
-                  --solo            play alone (the default)
+                  --solo            play alone, without the start screen (so do --seed and --resume)
                   --host            host a world for others to join (see --port, --speed, --password)
                   --join <address>  join a world: host or host:port (see --name, --nation, --password)
                   --port <n>        port to host on (default %d)
@@ -72,6 +73,7 @@ public record LaunchOptions(
         Path style = null;
         boolean help = false;
         PlayMode playMode = null;
+        boolean soloImplied = false;
         int port = Protocol.DEFAULT_PORT;
         Speed speed = Speed.X1;
         String password = "";
@@ -82,25 +84,23 @@ public record LaunchOptions(
             String option = args[i];
             switch (option) {
                 case "--help", "-h" -> help = true;
-                case "--resume" -> resume = true;
-                case "--seed" -> seed = parseLong(option, valueAfter(args, ++i, option));
+                case "--resume" -> {
+                    resume = true;
+                    soloImplied = true;
+                }
+                case "--seed" -> {
+                    seed = parseLong(option, valueAfter(args, ++i, option));
+                    soloImplied = true;
+                }
                 case "--state" -> state = Path.of(valueAfter(args, ++i, option));
                 case "--style" -> style = Path.of(valueAfter(args, ++i, option));
                 case "--solo" -> playMode = chooseMode(playMode, PlayMode.SOLO);
                 case "--host" -> playMode = chooseMode(playMode, PlayMode.HOST);
                 case "--join" -> {
                     playMode = chooseMode(playMode, PlayMode.JOIN);
-                    String address = valueAfter(args, ++i, option);
-                    int colon = address.lastIndexOf(':');
-                    if (colon < 0) {
-                        joinHost = address;
-                    } else {
-                        joinHost = address.substring(0, colon);
-                        port = parsePort(address.substring(colon + 1));
-                    }
-                    if (joinHost.isBlank()) {
-                        throw new IllegalArgumentException("--join expects host or host:port, got '" + address + "'");
-                    }
+                    Address address = parseAddress(valueAfter(args, ++i, option), port);
+                    joinHost = address.host();
+                    port = address.port();
                 }
                 case "--port" -> port = parsePort(valueAfter(args, ++i, option));
                 case "--speed" -> speed = parseSpeed(valueAfter(args, ++i, option));
@@ -110,12 +110,30 @@ public record LaunchOptions(
                 default -> throw new IllegalArgumentException("unknown option: " + option);
             }
         }
-        PlayMode mode = playMode == null ? PlayMode.SOLO : playMode;
+        PlayMode mode = playMode != null ? playMode : soloImplied ? PlayMode.SOLO : PlayMode.MENU;
         if (resume && mode != PlayMode.SOLO) {
             throw new IllegalArgumentException("--resume works only for a solo world");
         }
         return new LaunchOptions(
                 WorldGenConfig.defaults(seed), resume, state, style, help, mode, port, speed, password, joinHost, name, nation);
+    }
+
+    /** A host and the port to use with it. */
+    record Address(String host, int port) {}
+
+    /**
+     * Reads {@code host} or {@code host:port}; a missing port is {@code defaultPort}. Throws
+     * {@link IllegalArgumentException} with a readable message if there is no host or the port is not valid.
+     */
+    static Address parseAddress(String text, int defaultPort) {
+        String address = text.strip();
+        int colon = address.lastIndexOf(':');
+        String host = colon < 0 ? address : address.substring(0, colon);
+        int port = colon < 0 ? defaultPort : parsePort(address.substring(colon + 1));
+        if (host.isBlank()) {
+            throw new IllegalArgumentException("--join expects host or host:port, got '" + text + "'");
+        }
+        return new Address(host, port);
     }
 
     private static PlayMode chooseMode(PlayMode current, PlayMode wanted) {

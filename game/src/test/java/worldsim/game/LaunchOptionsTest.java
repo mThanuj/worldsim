@@ -50,9 +50,9 @@ class LaunchOptionsTest {
     }
 
     @Test
-    void theDefaultIsSoloWithTheMultiplayerDefaultsReady() {
+    void withNothingSaidTheStartScreenShowsAndTheMultiplayerDefaultsAreReady() {
         LaunchOptions options = LaunchOptions.parse(new String[0]);
-        assertThat(options.playMode()).isEqualTo(LaunchOptions.PlayMode.SOLO);
+        assertThat(options.playMode()).isEqualTo(LaunchOptions.PlayMode.MENU);
         assertThat(options.port()).isEqualTo(worldsim.net.Protocol.DEFAULT_PORT);
         assertThat(options.speed()).isEqualTo(worldsim.sim.Speed.X1);
         assertThat(options.password()).isEmpty();
@@ -109,5 +109,24 @@ class LaunchOptionsTest {
         assertThatThrownBy(() -> LaunchOptions.parse(new String[] {"--nation", "x"}))
                 .hasMessageContaining("got 'x'");
         assertThat(LaunchOptions.usage()).contains("--host", "--join", "--port", "--speed", "--password", "--name", "--nation");
+    }
+
+    @Test
+    void aSeedOrResumeOrSoloSkipsTheStartScreenButOtherOptionsDoNot() {
+        assertThat(LaunchOptions.parse(new String[] {"--seed", "4"}).playMode()).isEqualTo(LaunchOptions.PlayMode.SOLO);
+        assertThat(LaunchOptions.parse(new String[] {"--resume"}).playMode()).isEqualTo(LaunchOptions.PlayMode.SOLO);
+        assertThat(LaunchOptions.parse(new String[] {"--solo"}).playMode()).isEqualTo(LaunchOptions.PlayMode.SOLO);
+        assertThat(LaunchOptions.parse(new String[] {"--name", "Ada", "--port", "5000", "--password", "x"}).playMode())
+                .isEqualTo(LaunchOptions.PlayMode.MENU);
+        assertThat(LaunchOptions.parse(new String[] {"--state", "/tmp/s", "--style", "/tmp/y"}).playMode())
+                .isEqualTo(LaunchOptions.PlayMode.MENU);
+    }
+
+    @Test
+    void anAddressIsAHostWithAnOptionalPort() {
+        assertThat(LaunchOptions.parseAddress("example.org", 47200)).isEqualTo(new LaunchOptions.Address("example.org", 47200));
+        assertThat(LaunchOptions.parseAddress(" 10.0.0.5:6000 ", 47200)).isEqualTo(new LaunchOptions.Address("10.0.0.5", 6000));
+        assertThatThrownBy(() -> LaunchOptions.parseAddress("", 1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> LaunchOptions.parseAddress("h:x", 1)).hasMessageContaining("got 'x'");
     }
 }
