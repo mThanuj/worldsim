@@ -1,0 +1,24 @@
+server/build.gradle
+  h_2d5efb96d9194b 1-10
+server/src/main/java/worldsim/server/Outbox.java
+  h_2d5efb96d9194b 1-66
+server/src/main/java/worldsim/server/PlayerRegistry.java
+  h_2d5efb96d9194b 1-131
+server/src/test/java/worldsim/server/OutboxTest.java
+  h_2d5efb96d9194b 1-99
+server/src/test/java/worldsim/server/PlayerRegistryTest.java
+  h_2d5efb96d9194b 1-108
+settings.gradle
+  h_2d5efb96d9194b 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "1ce48407c9fc7e251e3055c73d65fceb047ca8a6",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
