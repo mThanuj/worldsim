@@ -3,6 +3,7 @@
 - **Date:** 2026-12-30
 - **Status:** Approved design (brainstorm 2026-12-30). Numbers marked *default* are starting
   values to be tuned during balancing, not fixed requirements.
+- **Amendments:** `2026-12-30-worldsim-tile-model-v2.md` (richer tiles, rivers, lakes, seas; milestone M2.5).
 - **Scope:** Whole-game design. Each roadmap milestone (section 15) gets its own implementation
   plan that must conform to this spec.
 
@@ -54,7 +55,7 @@ Core packages (base package `worldsim`):
 | Package | Responsibility |
 |---|---|
 | `sim` | `Simulation`, `SimClock`, `SimSystem`, `Cadence`, `Command`, `CommandQueue`, `Snapshot` |
-| `world` | `World`, `HexCoord`, `Tile`, `Terrain`, `Province`, `ResourceDeposit` |
+| `world` | `World`, `HexCoord`, `Tile`, `Terrain`, `Province` |
 | `world.gen` | `WorldGenConfig`, heightmap, climate, province, and start-placement generators |
 | `people` | `Human`, `Household`, `Population`, `Needs`, `Traits`, lifecycle and migration |
 | `economy` | `Good`, `Recipe`, `Stockpile`, `BuildingType`, `Building`, `ConstructionQueue`, labor allocation, `Firm`, markets, trade |
@@ -123,26 +124,23 @@ drives armies, migration, wanderers and trade.
 1. **Heightmap:** a few seeded continent domes (3 on the default map) roughened by layered noise,
    plus edge falloff → separate continents and oceans. `landRatio` default 0.40. A separate relief
    noise decides where hills and mountains rise, so ranges are not confined to continent cores.
-2. **Climate → terrain:** temperature from latitude + noise, moisture from noise. Terrains:
-   ocean, coast, plains, forest, hills, mountains, desert, tundra.
-3. **Tile resources:**
-
-   | Resource | Terrain | Behavior |
-   |---|---|---|
-   | Timber | Forest | Depletes when cut; regrows slowly |
-   | Stone | Hills, mountains | Finite, large deposits |
-   | Clay | Plains within 3 tiles of the ocean (riverbanks once rivers exist) | Finite, large deposits |
-   | Ore | Mountains, hills | Finite veins |
-   | Fertile soil | Plains | Sets farm yield (no exhaustion in v1) |
-   | Fish | Coast (low land touching the ocean) | Depletes when overfished; regrows |
-
+2. **Climate and hydrology:** temperature from latitude + noise, moisture from noise; both are
+   stored on each tile. Hydrology then fills basins into lakes, routes water downhill and marks
+   rivers where enough water collects. Details: `2026-12-30-worldsim-tile-model-v2.md`.
+3. **Tile attributes and terrain:** each tile stores numbers (elevation, slope, temperature,
+   moisture, fertility, forest density, distances to fresh and salt water, river flow, fish, and
+   stone, ore and clay richness). A tile's terrain type is derived from them by rules. Types: deep
+   ocean, ocean, sea, lake, river, coast, marsh, fertile plains, grassland, steppe, desert,
+   forest, jungle, hills, mountains, tundra, snow. Timber, stone, ore, clay and fish are
+   continuous per-tile values (finite and depletable in the simulation, not in the map); fertile
+   soil is the `fertility` number.
 4. **Provinces:** spread-out seed points on land; provinces grow outward over land in lock-step so
    each is contiguous (about 80 land tiles each at the default size). Derived stats: fertility,
    resource totals, defense bonus, movement cost. Provinces whose coasts are within 8 tiles and
    that are not land neighbours get a sea link.
 5. **Start placement:** 8 founding nations (player + 7 AI) on fertile, resource-rich tiles, far
-   apart (maximize minimum pairwise distance). 20–40 neutral villages (default 30) on remaining
-   good land.
+   apart (maximize minimum pairwise distance), each with fresh water (river or lake) nearby.
+   20–40 neutral villages (default 30) on remaining good land.
 6. **Initial population:** each founding nation: ~50 humans in ~12 households, a Chieftain's Hall,
    and a starting cache (default: 90 days of food, 100 Logs, 20 Tools). Each village: 30–200
    humans with a simple communal economy and its own small hall.
@@ -519,6 +517,7 @@ Each milestone ends with something runnable and gets its own implementation plan
 |---|---|---|
 | M1 | Gradle skeleton + world generation (terrain, tile resources, provinces, adjacency, start placement) + headless runner | ASCII map dump + resource and province stats from a seed |
 | M2 | Humans, households, needs, happiness, lifecycle; founding group in a communal camp (foraging and hand-gathering only) | Headless population curve of a 50-person camp |
+| M2.5 | World model v2: per-tile attributes, 17 terrain types, rivers, lakes, seas; M2 calibration re-run | ASCII map with rivers, lakes and seas; per-type and water statistics; re-run population sweep |
 | M3 | Goods, recipes, buildings, construction queue, labor priorities, rations, tool wear, storage and spoilage, self-built housing, resource regrowth | Headless: settlement grows from 50 people over 20 years without collapsing |
 | M4 | libGDX: hex map with buildings, time controls, province panel, construction orders, human inspector | First playable: build your settlement live |
 | M5 | Outposts, wanderers, neutral villages + builder AI for rivals | The world fills up; rivals grow |
@@ -530,6 +529,6 @@ Each milestone ends with something runnable and gets its own implementation plan
 
 ## 16. Deferred (out of scope for v1)
 
-State debt, currency minting as a policy, tech trees, soil exhaustion, rivers and lakes, extra
+State debt, currency minting as a policy, tech trees, soil exhaustion, extra
 goods (cloth, glass, etc.), religion and culture, multiplayer, difficulty bonuses for AI, tactical battles,
 modding support beyond the JSON data files.
