@@ -1,0 +1,20 @@
+game/src/main/java/worldsim/game/CameraModel.java
+  h_2d5efb96d9194b 1-106
+game/src/main/java/worldsim/game/HexLayout.java
+  h_2d5efb96d9194b 1-90
+game/src/test/java/worldsim/game/CameraModelTest.java
+  h_2d5efb96d9194b 1-85
+game/src/test/java/worldsim/game/HexLayoutTest.java
+  h_2d5efb96d9194b 1-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "03dbb5a450e6369e371c292497584f0133d8c93f",
+  "prompts": {},
+  "humans": {
+    "h_2d5efb96d9194b": {
+      "author": "mthanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
